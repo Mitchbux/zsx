@@ -31,10 +31,11 @@ if [ ! -f "$SRC/.zsv-configured" ]; then
         --enable-parser=h264,hevc,mpeg4video,mpegaudio,aac,aac_latm,opus,vorbis,vp8,vp9,mpegvideo \
         --enable-decoder=h264,hevc,mpeg4,mpeg2video,mjpeg,vp8,vp9,aac,aac_latm,mp3,mp3float,opus,vorbis,flac,alac,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,zsx_dct_video,zsx_mdct_audio \
         --enable-encoder=zsx_dct_video,zsx_mdct_audio --enable-muxer=nut \
-        --enable-filter=buffer,buffersink,abuffer,abuffersink,scale,crop,setsar,fps,format,aresample,aformat,asetnsamples)
+        --enable-filter=buffer,buffersink,abuffer,abuffersink,scale,transpose,hflip,vflip,setsar,format,aresample,aformat,asetnsamples)
     touch "$SRC/.zsv-configured"
 fi
-(cd "$SRC" && make -j"$JOBS")
+if command -v make >/dev/null; then (cd "$SRC" && make -j"$JOBS")
+else JOBS=$JOBS python "$ROOT/tools/build/ffmake.py" "$SRC"; fi
 zig cc -target x86_64-windows-gnu -municode -O2 -Wall -Wextra \
     -I"$SRC" -c "$ROOT/tools/zsv/zsv.c" -o "$OUT/zsv.o"
 zig cc -target x86_64-windows-gnu -municode -O2 -o "$OUT/zsv.exe" "$OUT/zsv.o" \

@@ -98,8 +98,8 @@ diff -ruN old/libavcodec/Makefile new/libavcodec/Makefile
  OBJS-$(CONFIG_QTRLE_ENCODER)           += qtrleenc.o
 +OBJS-$(CONFIG_ZSX_VIDEO_DECODER)       += zsx_video.o zsx_core.o zsx_core_bridge.o zsx_stream.o
 +OBJS-$(CONFIG_ZSX_VIDEO_ENCODER)       += zsx_video.o zsx_core.o zsx_core_bridge.o zsx_stream.o
-+OBJS-$(CONFIG_ZSX_DCT_VIDEO_DECODER)   += zsx_dct_video.o zsx_coefficient_rle.o zsx_core.o zsx_core_bridge.o zsx_stream.o
-+OBJS-$(CONFIG_ZSX_DCT_VIDEO_ENCODER)   += zsx_dct_video.o zsx_coefficient_rle.o zsx_core.o zsx_core_bridge.o zsx_stream.o
++OBJS-$(CONFIG_ZSX_DCT_VIDEO_DECODER)   += zsx_dct_video.o zsx_fast_video.o zsx_coefficient_rle.o zsx_core.o zsx_core_bridge.o zsx_stream.o
++OBJS-$(CONFIG_ZSX_DCT_VIDEO_ENCODER)   += zsx_dct_video.o zsx_fast_video.o zsx_coefficient_rle.o zsx_core.o zsx_core_bridge.o zsx_stream.o
  OBJS-$(CONFIG_R10K_DECODER)            += r210dec.o
  OBJS-$(CONFIG_R10K_ENCODER)            += r210enc.o
  OBJS-$(CONFIG_R210_DECODER)            += r210dec.o
@@ -109,8 +109,8 @@ diff -ruN old/libavcodec/Makefile new/libavcodec/Makefile
  OBJS-$(CONFIG_PCM_F32LE_ENCODER)          += pcm.o
 +OBJS-$(CONFIG_ZSX_AUDIO_DECODER)          += zsx_audio.o zsx_core.o zsx_core_bridge.o zsx_stream.o
 +OBJS-$(CONFIG_ZSX_AUDIO_ENCODER)          += zsx_audio.o zsx_core.o zsx_core_bridge.o zsx_stream.o
-+OBJS-$(CONFIG_ZSX_MDCT_AUDIO_DECODER)     += zsx_mdct_audio.o zsx_core.o zsx_core_bridge.o zsx_stream.o
-+OBJS-$(CONFIG_ZSX_MDCT_AUDIO_ENCODER)     += zsx_mdct_audio.o zsx_core.o zsx_core_bridge.o zsx_stream.o
++OBJS-$(CONFIG_ZSX_MDCT_AUDIO_DECODER)     += zsx_mdct_audio.o zsx_fast_video.o zsx_core.o zsx_core_bridge.o zsx_stream.o
++OBJS-$(CONFIG_ZSX_MDCT_AUDIO_ENCODER)     += zsx_mdct_audio.o zsx_fast_video.o zsx_core.o zsx_core_bridge.o zsx_stream.o
  OBJS-$(CONFIG_PCM_F64BE_DECODER)          += pcm.o
  OBJS-$(CONFIG_PCM_F64BE_ENCODER)          += pcm.o
  OBJS-$(CONFIG_PCM_F64LE_DECODER)          += pcm.o

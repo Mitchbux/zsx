@@ -3,6 +3,8 @@
 This directory builds four real libavcodec codecs, not a media-wrapper:
 
 * `zsx_video` — one canonical production ZSX1 chunk per video frame.
+* Streams written since version 3 use the fast ZSX coder, see
+  [`STREAM_PROFILES.md`](STREAM_PROFILES.md). `-zsx_format 2` gives the older ones.
 * `zsx_dct_video` — deterministic native YUV420P 8×8 DCT video with I and
   reference-residual P0 pictures.
 * `zsx_audio` — one canonical production ZSX1 chunk per interleaved

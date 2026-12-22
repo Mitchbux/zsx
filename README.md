@@ -5,14 +5,17 @@
 The new browser player lives in [`artifacts/zsv-browser-player`](artifacts/zsv-browser-player).
 It plays the full snowboard recording (about 4 minutes 32 seconds) in 270×480
 portrait grayscale at 25 fps with stereo audio. After **Load Sample**, playback
-starts automatically once 30 seconds are buffered. Controls appear over the video,
+starts automatically once two seconds are buffered. Controls appear over the video,
 with a centered play/pause button, a 5 px seek bar, and a two-second auto-hide timer.
 Fullscreen, volume, seeking, and local ZSV2 file playback are supported.
 
 Decoding is incremental in a WebAssembly worker, without a whole-file validation
 pass. Buffered audio continues independently during video stalls; corruption found
-later in a recording can fail after playback has started. Seeking currently
-replays decoding from the beginning and may take time.
+later in a recording can fail after playback has started. Seeking is quick
+in files made by the current converter; older ones are decoded again from the start.
+
+[`tools/zsv`](tools/zsv/README.md) converts any video for it: true black and white,
+the frame rate of the source, and wide videos turned a quarter instead of cropped.
 
 The full demo is served from App Storage by `artifacts/api-server`, not committed
 to GitHub. See the [player setup guide](artifacts/zsv-browser-player/README.md)

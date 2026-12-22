@@ -24,8 +24,13 @@
 
 #include "zsx_coefficient_rle.h"
 #include "zsx_core_api.h"
+#include "zsx_fast_video.h"
 
 #define ZSXD_VERSION          ZSX_VIDEO_STREAM
+/* Version 3 : the fast ZSX picture coder. Its packets have a short header :
+ * "ZSXD", version, flags, quality, zero, uint32 index, uint32 packet CRC. */
+#define ZSXD_FAST             3
+#define ZSXD_FAST_HEADER      16
 #define ZSXD_EXTRA            16
 #define ZSXD_HEADER           32
 #define ZSXD_P0               1
@@ -48,6 +53,9 @@ typedef struct ZSXDDCTContext {
     size_t reference_size;
     uint32_t next_index;
     int have_reference;
+    int format;
+    int gray;
+    ZsxFastVideo *fast;
 } ZSXDDCTContext;
 
 #define OFFSET(x) offsetof(ZSXDDCTContext, x)
@@ -57,6 +65,8 @@ static const AVOption zsxd_options[] = {
       AV_OPT_TYPE_INT, { .i64 = 70 }, 1, 100, VE },
     { "zsx_entropy", "Entropy profile: 0=size trials, 1=byte16, 2=byte20, 3=candidate16, 4=candidate20",
       OFFSET(entropy_profile), AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 4, VE },
+    { "zsx_format", "Stream version: 3=fast ZSX with motion, 2=older players",
+      OFFSET(format), AV_OPT_TYPE_INT, { .i64 = ZSXD_FAST }, 2, 3, VE },
     { NULL },
 };
 
@@ -68,7 +78,7 @@ static const AVClass zsxd_class = {
 };
 
 static const enum AVPixelFormat zsxd_formats[] = {
-    AV_PIX_FMT_YUV420P, AV_PIX_FMT_NONE,
+    AV_PIX_FMT_YUV420P, AV_PIX_FMT_GRAY8, AV_PIX_FMT_NONE,
 };
 
 /*
@@ -448,17 +458,22 @@ static int zsxd_init(AVCodecContext *avctx)
     s->height = avctx->height;
     s->reference_size = pixels;
     if (av_codec_is_encoder(avctx->codec)) {
-        if (avctx->pix_fmt != AV_PIX_FMT_YUV420P || s->quality < 1 ||
-            s->quality > 100)
+        s->gray = avctx->pix_fmt == AV_PIX_FMT_GRAY8;
+        if ((avctx->pix_fmt != AV_PIX_FMT_YUV420P && !s->gray) ||
+            s->quality < 1 || s->quality > 100 ||
+            (s->gray && s->format != ZSXD_FAST))
             return AVERROR(EINVAL);
+        if (s->format == ZSXD_FAST &&
+            !(s->fast = zsx_fast_open(s->width, s->height, !s->gray, s->quality, 1)))
+            return AVERROR(ENOMEM);
         avctx->extradata = av_mallocz(ZSXD_EXTRA + AV_INPUT_BUFFER_PADDING_SIZE);
         if (!avctx->extradata)
             return AVERROR(ENOMEM);
         memcpy(avctx->extradata, "ZSXD", 4);
-        avctx->extradata[4] = ZSXD_VERSION;
+        avctx->extradata[4] = s->format;
         avctx->extradata[5] = AV_PIX_FMT_YUV420P;
         avctx->extradata[6] = s->quality;
-        avctx->extradata[7] = 0;
+        avctx->extradata[7] = s->gray; /* version 3 only : no chroma at all */
         AV_WL32(avctx->extradata + 8, avctx->width);
         AV_WL32(avctx->extradata + 12, avctx->height);
         avctx->extradata_size = ZSXD_EXTRA;
@@ -466,14 +481,19 @@ static int zsxd_init(AVCodecContext *avctx)
         const uint8_t *extra = avctx->extradata;
         if (!extra || avctx->extradata_size != ZSXD_EXTRA ||
             memcmp(extra, "ZSXD", 4) ||
-            (extra[4] != ZSX_VIDEO_LEGACY && extra[4] != ZSX_VIDEO_STREAM) ||
-            extra[5] != AV_PIX_FMT_YUV420P || !extra[6] ||
-            extra[7] || AV_RL32(extra + 8) != (uint32_t)avctx->width ||
+            (extra[4] != ZSX_VIDEO_LEGACY && extra[4] != ZSX_VIDEO_STREAM &&
+             extra[4] != ZSXD_FAST) ||
+            extra[5] != AV_PIX_FMT_YUV420P || !extra[6] || extra[6] > 100 ||
+            extra[7] > (extra[4] == ZSXD_FAST) || AV_RL32(extra + 8) != (uint32_t)avctx->width ||
             AV_RL32(extra + 12) != (uint32_t)avctx->height)
             return AVERROR_INVALIDDATA;
         s->quality = extra[6];
         s->entropy_version = extra[4];
-        avctx->pix_fmt = AV_PIX_FMT_YUV420P;
+        s->gray = extra[7];
+        avctx->pix_fmt = s->gray ? AV_PIX_FMT_GRAY8 : AV_PIX_FMT_YUV420P;
+        if (s->entropy_version == ZSXD_FAST &&
+            !(s->fast = zsx_fast_open(s->width, s->height, !s->gray, s->quality, 0)))
+            return AVERROR(ENOMEM);
     }
     return 0;
 }
@@ -483,6 +503,8 @@ static int zsxd_close(AVCodecContext *avctx)
     ZSXDDCTContext *s = avctx->priv_data;
     av_freep(&s->reference);
     s->have_reference = 0;
+    zsx_fast_close(s->fast);
+    s->fast = NULL;
     return 0;
 }
 
@@ -529,6 +551,50 @@ static int zsxd_archive(ZSXDDCTContext *s, const uint8_t *raw,
     return ret;
 }
 
+static uint32_t zsxd_fast_crc(const uint8_t *packet, size_t size)
+{
+    const AVCRC *table = av_crc_get_table(AV_CRC_32_IEEE_LE);
+    uint32_t crc = av_crc(table, 0, packet, 12);
+    return av_crc(table, crc, packet + ZSXD_FAST_HEADER, size - ZSXD_FAST_HEADER);
+}
+
+static int zsxd_encode_fast(AVCodecContext *avctx, AVPacket *pkt,
+                            const AVFrame *frame, int *got_packet)
+{
+    ZSXDDCTContext *s = avctx->priv_data;
+    const uint8_t *planes[3] = { frame->data[0], frame->data[1], frame->data[2] };
+    const uint8_t *coded;
+    size_t size;
+    int ret, key = !s->have_reference || frame->pict_type == AV_PICTURE_TYPE_I ||
+                   (avctx->gop_size > 0 && s->next_index >= (uint32_t)avctx->gop_size);
+    if (frame->width != s->width || frame->height != s->height ||
+        frame->format != avctx->pix_fmt)
+        return AVERROR(EINVAL);
+    if (zsx_fast_encode(s->fast, planes, frame->linesize, &key, &coded, &size) ||
+        size > INT_MAX - ZSXD_FAST_HEADER)
+        return AVERROR_EXTERNAL;
+    ret = ff_get_encode_buffer(avctx, pkt, size + ZSXD_FAST_HEADER, 0);
+    if (ret < 0)
+        return ret;
+    if (key)
+        s->next_index = 0;
+    memcpy(pkt->data, "ZSXD", 4);
+    pkt->data[4] = ZSXD_FAST;
+    pkt->data[5] = key ? 0 : ZSXD_P0;
+    pkt->data[6] = s->quality;
+    pkt->data[7] = 0;
+    /* counted from the last key picture, so any of them can start a decode */
+    AV_WL32(pkt->data + 8, s->next_index);
+    memcpy(pkt->data + ZSXD_FAST_HEADER, coded, size);
+    AV_WL32(pkt->data + 12, zsxd_fast_crc(pkt->data, pkt->size));
+    if (key)
+        pkt->flags |= AV_PKT_FLAG_KEY;
+    s->have_reference = 1;
+    s->next_index++;
+    *got_packet = 1;
+    return 0;
+}
+
 static int zsxd_encode(AVCodecContext *avctx, AVPacket *pkt,
                        const AVFrame *frame, int *got_packet)
 {
@@ -539,6 +605,8 @@ static int zsxd_encode(AVCodecContext *avctx, AVPacket *pkt,
     uint64_t i_sse = 0, p_sse = 0;
     int ret, can_predict, use_p = 0;
 
+    if (frame && s->fast)
+        return zsxd_encode_fast(avctx, pkt, frame, got_packet);
     if (!frame || frame->width != s->width || frame->height != s->height ||
         frame->format != AV_PIX_FMT_YUV420P)
         return AVERROR(EINVAL);
@@ -682,6 +750,46 @@ static int zsxd_copy_output(AVFrame *frame, ZSXDDCTContext *s,
     return 0;
 }
 
+static int zsxd_decode_fast(AVCodecContext *avctx, AVFrame *frame,
+                            int *got_frame, const AVPacket *avpkt)
+{
+    ZSXDDCTContext *s = avctx->priv_data;
+    const uint8_t *p = avpkt->data;
+    int key, plane, ret;
+    uint32_t index;
+    if (avpkt->size < ZSXD_FAST_HEADER + 4 || !p || memcmp(p, "ZSXD", 4) ||
+        p[4] != ZSXD_FAST || (p[5] & ~ZSXD_P0) || p[6] != s->quality || p[7] ||
+        zsxd_fast_crc(p, avpkt->size) != AV_RL32(p + 12))
+        return AVERROR_INVALIDDATA;
+    key = !(p[5] & ZSXD_P0);
+    index = AV_RL32(p + 8);
+    if (key ? index != 0 : !s->have_reference || index != s->next_index)
+        return AVERROR_INVALIDDATA;
+    if (zsx_fast_decode(s->fast, p + ZSXD_FAST_HEADER,
+                        avpkt->size - ZSXD_FAST_HEADER, key)) {
+        s->have_reference = 0;
+        return AVERROR_INVALIDDATA;
+    }
+    s->have_reference = 1;
+    s->next_index = index + 1;
+    ret = ff_get_buffer(avctx, frame, 0);
+    if (ret < 0)
+        return ret;
+    for (plane = 0; plane < (s->gray ? 1 : 3); plane++) {
+        int y, stride, width = plane ? s->width / 2 : s->width;
+        int height = plane ? s->height / 2 : s->height;
+        const uint8_t *source = zsx_fast_plane(s->fast, plane, &stride);
+        for (y = 0; y < height; y++)
+            memcpy(frame->data[plane] + (ptrdiff_t)y * frame->linesize[plane],
+                   source + (ptrdiff_t)y * stride, width);
+    }
+    frame->pict_type = key ? AV_PICTURE_TYPE_I : AV_PICTURE_TYPE_P;
+    if (key)
+        frame->flags |= AV_FRAME_FLAG_KEY;
+    *got_frame = 1;
+    return avpkt->size;
+}
+
 static int zsxd_decode(AVCodecContext *avctx, AVFrame *frame,
                        int *got_frame, AVPacket *avpkt)
 {
@@ -693,6 +801,8 @@ static int zsxd_decode(AVCodecContext *avctx, AVFrame *frame,
     uint8_t *raw = NULL, *recon = NULL;
     int16_t *coeff = NULL;
 
+    if (s->fast)
+        return zsxd_decode_fast(avctx, frame, got_frame, avpkt);
     if (avpkt->size < ZSXD_HEADER || !p || memcmp(p, "ZSXD", 4) ||
         p[4] != s->entropy_version || (p[5] & ~ZSXD_P0) || p[6] != s->quality ||
         p[7] || AV_RL16(p + 8) != s->width || AV_RL16(p + 10) != s->height)
@@ -768,6 +878,9 @@ done:
     return ret;
 }
 
+/* a key picture every sixty by default, twelve would waste half of the file */
+static const FFCodecDefault zsxd_defaults[] = { { "g", "60" }, { NULL } };
+
 const FFCodec ff_zsx_dct_video_encoder = {
     .p.name         = "zsx_dct_video",
     CODEC_LONG_NAME("ZSX deterministic DCT video"),
@@ -780,6 +893,7 @@ const FFCodec ff_zsx_dct_video_encoder = {
     .close          = zsxd_close,
     .flush          = zsxd_flush,
     FF_CODEC_ENCODE_CB(zsxd_encode),
+    .defaults       = zsxd_defaults,
     .p.pix_fmts     = zsxd_formats,
 };
 

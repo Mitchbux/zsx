@@ -11,7 +11,7 @@
     "build:haxe": "sh scripts/build-haxe.sh",
     "test:wasm": "node tests/wasm-native-parity.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
-    "test:streaming": "node tests/controller-streaming.mjs && node tests/incremental-streaming.mjs"
+    "test:streaming": "node tests/controller-streaming.mjs && node tests/incremental-streaming.mjs && node tests/fast-format.mjs"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

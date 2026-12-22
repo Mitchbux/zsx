@@ -1,4 +1,4 @@
-/* ZSV B&W&R converter. Uses FFmpeg libraries directly, not ffmpeg.exe.
+/* ZSV black and white portrait converter. Uses FFmpeg libraries directly, not ffmpeg.exe.
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include <stdio.h>
@@ -11,6 +11,7 @@
 #include <libavfilter/avfilter.h>
 #include <libavfilter/buffersrc.h>
 #include <libavfilter/buffersink.h>
+#include <libavutil/display.h>
 #include <libavutil/opt.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -28,6 +29,12 @@ static AVFormatContext *input, *output;
 static Track video, audio;
 static int64_t origin, silent_pts;
 static char temporary[4096];
+enum { MODE_GRAY, MODE_RED, MODE_COLOR };
+static int mode = MODE_GRAY, quality = 60, box_w = 480, box_h = 854, keep_landscape;
+static int out_w, out_h, quarter; /* quarter : turned to fill a portrait phone */
+static char rotate_filter[64];
+static int64_t last_pts = AV_NOPTS_VALUE, last_key = AV_NOPTS_VALUE;
+#define KEY_SECONDS 2
 #ifdef _WIN32
 static wchar_t *wide_path(const char *path) {
     int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
@@ -135,18 +142,53 @@ static void drain_filter(Track *t) {
     while ((result = av_buffersink_get_frame(t->sink, f)) >= 0) {
         f->pts = av_rescale_q(f->pts, av_buffersink_get_time_base(t->sink), t->enc->time_base);
         if (t->video) {
-            red_only(f);
-            AVFrame *yuv = av_frame_alloc();
-            if (!yuv) check(AVERROR(ENOMEM), "YUV frame");
-            yuv->width = 270; yuv->height = 480; yuv->format = AV_PIX_FMT_YUV420P; yuv->pts = f->pts;
-            check(av_frame_get_buffer(yuv, 32), "YUV buffer");
-            rgb_to_yuv(f, yuv);
-            encode(t, yuv); silence_until(yuv->pts + 1); av_frame_free(&yuv);
+            /* Every picture keeps its own time. Only an unplayable one, shown
+             * at the same instant as the one before, is left out. */
+            if (f->pts < 0 || (last_pts != AV_NOPTS_VALUE && f->pts <= last_pts)) { av_frame_unref(f); continue; }
+            last_pts = f->pts;
+            /* A place to start from every two seconds, for quick seeking. */
+            f->pict_type = AV_PICTURE_TYPE_NONE;
+            if (last_key == AV_NOPTS_VALUE || av_compare_ts(f->pts - last_key, t->enc->time_base, KEY_SECONDS, (AVRational){1,1}) >= 0) {
+                f->pict_type = AV_PICTURE_TYPE_I; last_key = f->pts;
+            }
+            if (mode == MODE_RED) {
+                red_only(f);
+                AVFrame *yuv = av_frame_alloc();
+                if (!yuv) check(AVERROR(ENOMEM), "YUV frame");
+                yuv->width = out_w; yuv->height = out_h; yuv->format = AV_PIX_FMT_YUV420P; yuv->pts = f->pts; yuv->pict_type = f->pict_type;
+                check(av_frame_get_buffer(yuv, 32), "YUV buffer");
+                rgb_to_yuv(f, yuv);
+                encode(t, yuv); av_frame_free(&yuv);
+            } else encode(t, f);
+            silence_until(last_pts + 1);
         } else encode(t, f);
         av_frame_unref(f);
     }
     if (result != AVERROR(EAGAIN) && result != AVERROR_EOF) check(result, "filter output");
     av_frame_free(&f);
+}
+/* Decides the turn and the size from the shape the picture is meant to have. */
+static void plan_video(const AVStream *s) {
+    const AVCodecParameters *par = s->codecpar;
+    AVRational sar = av_guess_sample_aspect_ratio(input, (AVStream *)s, NULL);
+    double w = par->width, h = par->height, scale, theta = 0;
+    const AVPacketSideData *side = av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+    int turns;
+    if (w <= 0 || h <= 0) check(AVERROR_INVALIDDATA, "video size");
+    if (sar.num > 0 && sar.den > 0) w = w * sar.num / sar.den;
+    /* Phones film sideways and say so in the file : obey that first. */
+    if (side && side->size >= 9 * sizeof(int32_t)) theta = -av_display_rotation_get((const int32_t *)side->data);
+    if (isnan(theta)) theta = 0;
+    turns = ((int)lrint(theta / 90) % 4 + 4) % 4; /* clockwise quarters */
+    if (turns & 1) { double x = w; w = h; h = x; }
+    if (w > h && !keep_landscape) { double x = w; w = h; h = x; quarter = 1; turns = (turns + 1) % 4; }
+    snprintf(rotate_filter, sizeof(rotate_filter), "%s", turns == 1 ? "transpose=clock," :
+        turns == 2 ? "hflip,vflip," : turns == 3 ? "transpose=cclock," : "");
+    /* The whole picture fits in the box. It is never cropped nor enlarged. */
+    { double bw = w > h ? box_h : box_w, bh = w > h ? box_w : box_h;
+      scale = fmin(1, fmin(bw / w, bh / h)); }
+    out_w = FFMAX(2, (int)lrint(w * scale / 2) * 2);
+    out_h = FFMAX(2, (int)lrint(h * scale / 2) * 2);
 }
 static void init_filter(Track *t, AVFrame *f) {
     char args[512], description[512], layout[128];
@@ -156,8 +198,10 @@ static void init_filter(Track *t, AVFrame *f) {
         AVRational sar = f->sample_aspect_ratio.num ? f->sample_aspect_ratio : (AVRational){1,1};
         snprintf(args, sizeof(args), "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:pixel_aspect=%d/%d",
             f->width, f->height, f->format, t->in->time_base.num, t->in->time_base.den, sar.num, sar.den);
-        snprintf(description, sizeof(description),
-            "scale=270:480:force_original_aspect_ratio=increase,crop=270:480,setsar=1,fps=25:start_time=0,format=rgb24");
+        snprintf(description, sizeof(description), "%sscale=%d:%d:flags=lanczos+accurate_rnd:%s,setsar=1,format=%s",
+            rotate_filter, out_w, out_h,
+            mode == MODE_COLOR ? "out_color_matrix=bt601:out_range=tv" : "out_range=pc",
+            mode == MODE_GRAY ? "gray" : mode == MODE_RED ? "rgb24" : "yuv420p");
     } else {
         check(av_channel_layout_describe(&f->ch_layout, layout, sizeof(layout)), "audio layout");
         snprintf(args, sizeof(args), "time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
@@ -204,6 +248,7 @@ static void open_track(Track *t, int index, int is_video) {
         if (!t->dec) check(AVERROR(ENOMEM), "decoder allocation");
         check(avcodec_parameters_to_context(t->dec, t->in->codecpar), "input parameters");
         t->dec->pkt_timebase = t->in->time_base;
+        t->dec->thread_count = 0;
         check(avcodec_open2(t->dec, decoder, NULL), "open decoder");
     }
     const AVCodec *encoder = avcodec_find_encoder_by_name(is_video ? "zsx_dct_video" : "zsx_mdct_audio");
@@ -211,11 +256,16 @@ static void open_track(Track *t, int index, int is_video) {
     t->enc = avcodec_alloc_context3(encoder);
     if (!t->enc) check(AVERROR(ENOMEM), "encoder allocation");
     if (is_video) {
-        t->enc->width = 270; t->enc->height = 480; t->enc->pix_fmt = AV_PIX_FMT_YUV420P;
-        t->enc->time_base = (AVRational){1,25}; t->enc->framerate = (AVRational){25,1};
+        AVRational rate = av_guess_frame_rate(input, t->in, NULL);
+        plan_video(t->in);
+        if (rate.num <= 0 || rate.den <= 0) rate = (AVRational){25,1};
+        t->enc->width = out_w; t->enc->height = out_h;
+        t->enc->pix_fmt = mode == MODE_GRAY ? AV_PIX_FMT_GRAY8 : AV_PIX_FMT_YUV420P;
+        /* The clock of the source, so that no picture is moved, doubled or lost. */
+        t->enc->time_base = t->in->time_base; t->enc->framerate = rate;
+        t->enc->gop_size = INT_MAX; /* drain_filter places the key pictures */
         t->enc->sample_aspect_ratio = (AVRational){1,1};
-        check(av_opt_set_int(t->enc->priv_data, "zsx_quality", 70, 0), "ZSV quality");
-        check(av_opt_set_int(t->enc->priv_data, "zsx_entropy", 3, 0), "ZSV entropy");
+        check(av_opt_set_int(t->enc->priv_data, "zsx_quality", quality, 0), "ZSV quality");
     } else {
         t->enc->sample_fmt = AV_SAMPLE_FMT_FLT; t->enc->sample_rate = 44100;
         t->enc->time_base = (AVRational){1,44100};
@@ -230,12 +280,38 @@ static void open_track(Track *t, int index, int is_video) {
     check(avcodec_parameters_from_context(t->out->codecpar, t->enc), "output parameters");
 }
 static int run(int argc, char **argv) {
-    if (argc != 3) {
-        fprintf(stderr, "zsv - B&W&R video converter\nUsage: zsv.exe INPUT OUTPUT.zsv\n"
-            "270x480 portrait, 25 fps, red accents on grayscale, stereo audio.\n"
-            "Existing outputs are never overwritten. FFmpeg libraries are built in.\n");
-        return argc == 2 && (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")) ? 0 : 2;
+    char *paths[2] = { NULL, NULL };
+    int help = 0, wrong = 0, given = 0;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i];
+        if (!strcmp(a, "--help") || !strcmp(a, "-h")) help = 1;
+        else if (!strcmp(a, "--red")) mode = MODE_RED;
+        else if (!strcmp(a, "--color")) mode = MODE_COLOR;
+        else if (!strcmp(a, "--landscape")) keep_landscape = 1;
+        else if (!strcmp(a, "--quality") && i+1 < argc) {
+            char *end; long v = strtol(argv[++i], &end, 10);
+            if (*end || v < 1 || v > 100) wrong = 1; else quality = (int)v;
+        } else if (!strcmp(a, "--size") && i+1 < argc) {
+            char extra;
+            if (sscanf(argv[++i], "%dx%d%c", &box_w, &box_h, &extra) != 2 || box_w < 16 || box_h < 16 ||
+                box_w > 4096 || box_h > 4096) wrong = 1;
+        } else if (a[0] == '-' && a[1]) wrong = 1;
+        else if (given < 2) paths[given++] = argv[i];
+        else wrong = 1;
     }
+    if (help || wrong || given != 2) {
+        fprintf(stderr, "zsv - black and white video converter for phones\n"
+            "Usage: zsv.exe [options] INPUT OUTPUT.zsv\n"
+            "  --quality N    1 to 100, default 60\n"
+            "  --size WxH     portrait box to fit in, default 480x854\n"
+            "  --landscape    do not turn wide videos a quarter\n"
+            "  --red          keep vivid reds\n"
+            "  --color        keep every color\n"
+            "Wide videos are turned, never cropped. The frame rate is the one of the source.\n"
+            "Existing outputs are never overwritten. FFmpeg libraries are built in.\n");
+        return help && !wrong ? 0 : 2;
+    }
+    argv[1] = paths[0]; argv[2] = paths[1];
     if (avio_check(argv[2], AVIO_FLAG_READ) >= 0) { fprintf(stderr, "Output already exists.\n"); return 2; }
     if (strlen(argv[2]) + 6 >= sizeof(temporary)) return 2;
     snprintf(temporary, sizeof(temporary), "%s.part", argv[2]);
@@ -252,7 +328,10 @@ static int run(int argc, char **argv) {
     check(avformat_alloc_output_context2(&output, NULL, "nut", temporary), "create ZSV container");
     open_track(&video, vi, 1); open_track(&audio, ai, 0);
     av_dict_set(&output->metadata, "zsv_profile", "2", 0);
-    av_dict_set(&output->metadata, "comment", "B&W&R: grayscale with red accents", 0);
+    /* zsv_turn : the player may turn the picture back on a wide screen. */
+    av_dict_set(&output->metadata, "zsv_turn", quarter ? "1" : "0", 0);
+    av_dict_set_int(&output->metadata, "zsv_key_seconds", KEY_SECONDS, 0);
+    if (input->duration > 0) av_dict_set_int(&output->metadata, "zsv_duration_ms", input->duration / 1000, 0);
     check(avio_open(&output->pb, temporary, AVIO_FLAG_WRITE), "open output");
     check(avformat_write_header(output, NULL), "write header");
     AVPacket *packet = av_packet_alloc();
@@ -284,7 +363,7 @@ static int run(int argc, char **argv) {
     if (rename(temporary, argv[2])) check(AVERROR(errno), "rename output");
 #endif
     temporary[0] = 0;
-    fprintf(stderr, "Created %s\n", argv[2]);
+    fprintf(stderr, "Created %s (%dx%d%s)\n", argv[2], out_w, out_h, quarter ? ", turned a quarter" : "");
     return 0;
 }
 #ifdef _WIN32

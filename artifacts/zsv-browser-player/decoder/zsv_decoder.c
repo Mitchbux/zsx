@@ -11,6 +11,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 EM_ASYNC_JS(int, stream_read, (uint8_t *buf, int n), {
@@ -30,6 +32,7 @@ typedef struct {
   AVFormatContext *fmt; AVIOContext *io; uint8_t *io_buf;
   AVCodecContext *vc, *ac; int vs, as; AVPacket *pkt; AVFrame *frame;
   uint8_t *input, *base; size_t input_size; int eof, video_done, audio_done, streaming;
+  int turn, duration_ms, key_ms; int64_t skip_ms; int wait_key;
   char error[192];
 } ZSV;
 
@@ -70,8 +73,10 @@ static int64_t seek_cb(void *opaque, int64_t off, int whence) {
   p += off; if (p < 0 || (uint64_t)p > z->input_size) return AVERROR(EINVAL);
   z->input = base + p; return p;
 }
-static int custom(AVCodecContext *c, const char *name) {
-  return c && c->codec && !strcmp(c->codec->name, name);
+static int tag(ZSV *z, const char *name) {
+  AVDictionaryEntry *e = av_dict_get(z->fmt->metadata, name, NULL, 0);
+  long v = e ? strtol(e->value, NULL, 10) : 0;
+  return v < 0 || v > INT_MAX ? 0 : (int)v;
 }
 static int open_input(uint8_t *data, int size, int streaming) {
   ZSV *z; const AVInputFormat *nut; int r, i;
@@ -90,6 +95,8 @@ static int open_input(uint8_t *data, int size, int streaming) {
   r = avformat_find_stream_info(z->fmt, NULL); if (r < 0) { err(z,r,"streams"); goto fail; }
   { AVDictionaryEntry *profile = av_dict_get(z->fmt->metadata,"zsv_profile",NULL,0);
     if (!profile || strcmp(profile->value,"2")) goto fail; }
+  z->turn = tag(z, "zsv_turn") == 1; z->duration_ms = tag(z, "zsv_duration_ms");
+  z->key_ms = tag(z, "zsv_key_seconds"); z->key_ms = z->key_ms > 60 ? 0 : z->key_ms * 1000;
   for (i=0;i<(int)z->fmt->nb_streams;i++) {
     AVStream *s=z->fmt->streams[i]; const AVCodec *co=avcodec_find_decoder(s->codecpar->codec_id);
     if (s->codecpar->codec_type==AVMEDIA_TYPE_VIDEO && z->vs<0) z->vs=i;
@@ -109,6 +116,29 @@ fail: zsv_release(z); return 0;
 }
 int zsv_open(uint8_t *data, int size) { return open_input(data, size, 0); }
 int zsv_open_stream(void) { return open_input(NULL, 0, 1); }
+/* 0 : turned a quarter for portrait screens, 1 : expected length in ms */
+int zsv_info(int h, int what) {
+  ZSV *z = (ZSV *)(intptr_t)h;
+  return !z ? 0 : what == 0 ? z->turn : what == 1 ? z->duration_ms : 0;
+}
+/* Before the first zsv_next : what comes well before ms will not be shown, so
+ * do not decode it. Needs key pictures at known intervals, else does nothing. */
+void zsv_skip(int h, int ms) {
+  ZSV *z = (ZSV *)(intptr_t)h;
+  if (z && z->key_ms && ms > z->key_ms + 1000) z->skip_ms = ms;
+}
+static int skipped(ZSV *z, const AVPacket *p) {
+  int64_t at;
+  if (!z->skip_ms || p->pts == AV_NOPTS_VALUE) return 0;
+  at = av_rescale_q(p->pts, z->fmt->streams[p->stream_index]->time_base, (AVRational){1,1000});
+  if (p->stream_index == z->as) return at < z->skip_ms - 1000;
+  if (p->stream_index != z->vs) return 0;
+  /* the margin holds at least one key picture */
+  if (at < z->skip_ms - z->key_ms - 500) return z->wait_key = 1;
+  if (z->wait_key && !(p->flags & AV_PKT_FLAG_KEY)) return 1;
+  z->wait_key = 0;
+  return 0;
+}
 const char *zsv_error(int h) { return h ? ((ZSV *)(intptr_t)h)->error : "invalid handle"; }
 int zsv_next(int h, int *kind, int *w, int *height, int *channels, int *rate,
               int *samples, int *pts_millis, uint8_t **out, int *out_size) {
@@ -118,16 +148,19 @@ int zsv_next(int h, int *kind, int *w, int *height, int *channels, int *rate,
     r=av_read_frame(z->fmt,p);
     if (r==AVERROR_EOF) return 0;
     if (r<0) { err(z,r,"demux"); return -1; }
+    if (skipped(z,p)) { av_packet_unref(p); continue; }
     c=p->stream_index==z->vs?z->vc:(p->stream_index==z->as?z->ac:NULL);
     if (!c || (r=avcodec_send_packet(c,p))<0) { av_packet_unref(p); if(r<0){err(z,r,"packet");return -1;} continue; }
     av_packet_unref(p); r=avcodec_receive_frame(c,z->frame);
     if (r==AVERROR(EAGAIN)||r==AVERROR_EOF) continue;
     if(r<0){err(z,r,"decode");return -1;}
     if(c==z->vc) {
-      int y, off=0; int sz=z->frame->width*z->frame->height*3/2; uint8_t *q=av_malloc(sz);
+      int y, off=0, gray=z->frame->format==AV_PIX_FMT_GRAY8;
+      int sz=gray?z->frame->width*z->frame->height:z->frame->width*z->frame->height*3/2; uint8_t *q=av_malloc(sz);
       if(!q)return -1; for(y=0;y<z->frame->height;y++){memcpy(q+off,z->frame->data[0]+y*z->frame->linesize[0],z->frame->width);off+=z->frame->width;}
-      for(y=0;y<z->frame->height/2;y++){memcpy(q+off,z->frame->data[1]+y*z->frame->linesize[1],z->frame->width/2);off+=z->frame->width/2;}
-      for(y=0;y<z->frame->height/2;y++){memcpy(q+off,z->frame->data[2]+y*z->frame->linesize[2],z->frame->width/2);off+=z->frame->width/2;}
+      /* gray pictures are luma alone, over the full range */
+      for(y=0;!gray&&y<z->frame->height/2;y++){memcpy(q+off,z->frame->data[1]+y*z->frame->linesize[1],z->frame->width/2);off+=z->frame->width/2;}
+      for(y=0;!gray&&y<z->frame->height/2;y++){memcpy(q+off,z->frame->data[2]+y*z->frame->linesize[2],z->frame->width/2);off+=z->frame->width/2;}
       *kind=1;*w=z->frame->width;*height=z->frame->height;*channels=0;*rate=0;*samples=0;
       *pts_millis = z->frame->best_effort_timestamp == AV_NOPTS_VALUE ? -1 : (int)av_rescale_q(z->frame->best_effort_timestamp, z->fmt->streams[z->vs]->time_base, (AVRational){1,1000});
       *out=q;*out_size=sz;return 1;

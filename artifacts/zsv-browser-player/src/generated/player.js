@@ -89,7 +89,7 @@ class Player {
 			return;
 		}
 		if(bytes != null && bytes.byteLength > Player.limit) {
-			Player.fail("File exceeds the 64 MiB encoded input limit.");
+			Player.fail("File exceeds the 256 MiB encoded input limit.");
 			return;
 		}
 		Player.cleanup();
@@ -181,35 +181,109 @@ class Player {
 			return;
 		}
 		let frame = Player.frames[0];
-		if(frame == Player.drawn) {
+		let back = Player.media.turned == true && window.innerWidth > window.innerHeight;
+		if(frame == Player.drawn && back == Player.unturned) {
 			return;
 		}
 		Player.drawn = frame;
-		canvas.width = frame.width;
-		canvas.height = frame.height;
+		Player.unturned = back;
+		let w = frame.width;
+		let h = frame.height;
+		let cw = back ? h : w;
+		let ch = back ? w : h;
+		if(canvas.width != cw || canvas.height != ch || Player.image == null || Player.image.width != cw || Player.image.height != ch) {
+			canvas.width = cw;
+			canvas.height = ch;
+			Player.image = null;
+		}
 		let ctx2 = canvas.getContext("2d");
-		let yuv = new Uint8Array(frame.data);
-		let image = ctx2.createImageData(frame.width,frame.height);
-		let ys = frame.width * frame.height;
+		if(Player.image == null) {
+			Player.image = ctx2.createImageData(cw,ch);
+			Player.pixels = new Uint32Array(Player.image.data.buffer);
+		}
+		Player.paint(new Uint8Array(frame.data),w,h,frame.grayscale == true,frame.full == true,back);
+		ctx2.putImageData(Player.image,0,0);
+	}
+	static grays(low,high) {
+		let table = new Uint32Array(256);
 		let _g = 0;
-		let _g1 = frame.height;
+		while(_g < 256) {
+			let i = _g++;
+			let v = Math.max(0,Math.min(255,Math.round((i - low) * 255 / (high - low)))) | 0;
+			table[i] = -16777216 | v << 16 | v << 8 | v;
+		}
+		return table;
+	}
+	static byte(v) {
+		if(v < 0) {
+			return 0;
+		} else if(v > 255) {
+			return 255;
+		} else {
+			return v;
+		}
+	}
+	static paint(yuv,w,h,gray,full,back) {
+		let out = Player.pixels;
+		let at = 0;
+		let size = w * h;
+		let lines = back ? w : h;
+		let length = back ? h : w;
+		if(gray) {
+			if(Player.fullGray == null) {
+				Player.fullGray = Player.grays(0,255);
+				Player.videoGray = Player.grays(16,235);
+			}
+			let table = full ? Player.fullGray : Player.videoGray;
+			if(!back) {
+				let _g = 0;
+				while(_g < size) {
+					let i = _g++;
+					out[i] = table[yuv[i]];
+				}
+				return;
+			}
+			let _g = 0;
+			let _g1 = lines;
+			while(_g < _g1) {
+				let from = w - 1 - _g++;
+				let _g1 = 0;
+				let _g2 = length;
+				while(_g1 < _g2) {
+					++_g1;
+					out[at++] = table[yuv[from]];
+					from += w;
+				}
+			}
+			return;
+		}
+		let half = w >> 1;
+		let vs = size + (size >> 2);
+		let _g = 0;
+		let _g1 = lines;
 		while(_g < _g1) {
 			let y = _g++;
 			let _g1 = 0;
-			let _g2 = frame.width;
+			let _g2 = length;
 			while(_g1 < _g2) {
 				let x = _g1++;
-				let yv = yuv[y * frame.width + x];
-				let u = frame.grayscale == true ? 0 : yuv[ys + (y >> 1) * (frame.width >> 1) + (x >> 1)] - 128;
-				let v = frame.grayscale == true ? 0 : yuv[ys + (ys / 4 | 0) + (y >> 1) * (frame.width >> 1) + (x >> 1)] - 128;
-				let p = (y * frame.width + x) * 4;
-				image.data[p] = Math.max(0,Math.min(255,yv + 1.402 * v));
-				image.data[p + 1] = Math.max(0,Math.min(255,yv - .344 * u - .714 * v));
-				image.data[p + 2] = Math.max(0,Math.min(255,yv + 1.772 * u));
-				image.data[p + 3] = 255;
+				let sx = back ? w - 1 - y : x;
+				let sy = back ? x : y;
+				let c = (sy >> 1) * half + (sx >> 1);
+				let l = (yuv[sy * w + sx] - 16) * 298 + 128;
+				let u = yuv[size + c] - 128;
+				let v = yuv[vs + c] - 128;
+				out[at++] = -16777216 | Player.byte(l + 516 * u >> 8) << 16 | Player.byte(l - 100 * u - 208 * v >> 8) << 8 | Player.byte(l + 409 * v >> 8);
 			}
 		}
-		ctx2.putImageData(image,0,0);
+	}
+	static follow() {
+		if(Player.media != null && Player.running) {
+			Player.draw(Player.position());
+		}
+		window.requestAnimationFrame(function(_) {
+			Player.follow();
+		});
 	}
 	static tick(_) {
 		if(Player.media == null) {
@@ -244,8 +318,15 @@ class Player {
 		}
 	}
 	static buffered() {
-		if(!Player.eof) {
-			return Math.min(Player.videoThrough,Player.audioThrough) - Player.offset >= Math.min(30,Player.media.duration - Player.offset);
+		if(!(Player.eof || Player.full())) {
+			return Math.min(Player.videoThrough,Player.audioThrough) - Player.offset >= Math.min(2.0,Player.media.duration - Player.offset);
+		} else {
+			return true;
+		}
+	}
+	static full() {
+		if(!(Player.queuedBytes > Player.queueLimit - Player.batchLimit)) {
+			return Player.frames.length + Player.audio.length > 8000;
 		} else {
 			return true;
 		}
@@ -283,12 +364,12 @@ class Player {
 		if(Player.media == null || Player.worker == null || Player.pending || Player.eof) {
 			return;
 		}
-		if((Player.media.streaming == true ? Math.min(Player.videoThrough,Player.audioThrough) : Player.independentAudio ? Player.videoThrough : Player.through()) - Player.position() >= (Player.media.streaming == true ? 30 : 1.5)) {
+		if((Player.media.streaming == true ? Math.min(Player.videoThrough,Player.audioThrough) : Player.independentAudio ? Player.videoThrough : Player.through()) - Player.position() >= (Player.media.streaming == true ? 6.0 : 1.5)) {
 			return;
 		}
-		if(Player.queuedBytes > Player.queueLimit - Player.batchLimit || Player.frames.length + Player.audio.length > 8000) {
-			if(!Player.running && (Player.media.streaming == true || Player.through() <= Player.offset + .1)) {
-				Player.fail("30-second buffer exceeds the 192 MiB playback limit. Use a lower resolution.");
+		if(Player.full()) {
+			if(!Player.running && Player.through() <= Player.offset + .1) {
+				Player.fail("The video exceeds the 192 MiB playback limit. Use a lower resolution.");
 			}
 			return;
 		}
@@ -330,13 +411,15 @@ class Player {
 			if(batch.durationKnown == true) {
 				Player.media.duration = batch.duration;
 				Player.media.durationKnown = true;
+			} else if(Player.media.durationKnown == true && batch.duration > Player.media.duration) {
+				Player.media.duration = batch.duration;
 			}
 			let tmp = Player.media.durationKnown == true ? Player.media.duration : Math.max(0,Math.min(Player.videoThrough,Player.audioThrough));
 			Player.el("zsv-seek").max = tmp;
 			Player.text("zsv-duration",Player.media.durationKnown == true ? Player.seconds(Player.media.duration) : "STREAM");
 			Player.root.dataset.bufferedSeconds = Std.string(Math.max(0,Math.min(Player.videoThrough,Player.audioThrough) - Player.position()));
 			if(!Player.running) {
-				Player.state("buffering","BUFFERING " + (Math.max(0,Math.min(Player.videoThrough,Player.audioThrough) - Player.offset) | 0) + " / 30s");
+				Player.state("buffering","BUFFERING " + (Math.max(0,Math.min(Player.videoThrough,Player.audioThrough) - Player.offset) | 0) + " / " + 2 + "s");
 			}
 		}
 		Player.prune(Player.position());
@@ -498,7 +581,7 @@ class Player {
 		}
 		let token = Player.beginLoad();
 		if(file.size > Player.limit) {
-			Player.fail("File exceeds the 64 MiB encoded input limit.");
+			Player.fail("File exceeds the 256 MiB encoded input limit.");
 			return;
 		}
 		if(typeof file.stream === 'function') {
@@ -568,6 +651,9 @@ class Player {
 	}
 	static main() {
 		Player.mount();
+		if(typeof window.requestAnimationFrame === 'function') {
+			Player.follow();
+		}
 	}
 }
 Player.__name__ = true;
@@ -699,7 +785,8 @@ Player.offset = 0;
 Player.started = 0;
 Player.muted = false;
 Player.volume = .8;
-Player.limit = 67108864;
+Player.limit = 268435456;
+Player.unturned = false;
 Player.generation = 0;
 Player.main();
 })({});

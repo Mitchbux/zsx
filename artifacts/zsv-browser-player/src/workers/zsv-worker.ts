@@ -1,7 +1,7 @@
 /* The worker owns the decoder and is the only place that touches WASM. */
 import { IncrementalSource } from "./incremental-source";
 
-const ENCODED_LIMIT = 64 * 1024 * 1024;
+const ENCODED_LIMIT = 256 * 1024 * 1024;
 const BATCH_LIMIT = 4 * 1024 * 1024;
 const MAX_BATCH_ITEMS = 128;
 const BATCH_SECONDS = 1;
@@ -17,6 +17,8 @@ type DecoderModule = {
   _zsv_next(...a: number[]): number;
   _zsv_free(p: number): void;
   _zsv_error(h: number): number;
+  _zsv_info?(h: number, what: number): number;
+  _zsv_skip?(h: number, ms: number): void;
   UTF8ToString(p: number): string;
   HEAPU8: Uint8Array;
   HEAP32: Int32Array;
@@ -29,10 +31,10 @@ type Scratch = {
 
 type Metadata = {
   name: string; bytes: number; width: number; height: number; fps: number;
-  duration: number; audioStart: number; rate: number; channels: number;
+  duration: number; audioStart: number; rate: number; channels: number; turned?: boolean;
 };
 
-type Frame = { data: ArrayBuffer; width: number; height: number; time: number; grayscale?: boolean };
+type Frame = { data: ArrayBuffer; width: number; height: number; time: number; grayscale?: boolean; full?: boolean };
 type Audio = { data: ArrayBuffer; time: number; samples: number; rate: number; channels: number };
 type Output = ({ kind: "video" } & Frame) | ({ kind: "audio" } & Audio);
 
@@ -201,7 +203,7 @@ async function readRecord(m: DecoderModule, session: Session, use: (record: RawR
     if (video) {
       if (size > BATCH_LIMIT) throw Error("Decoded video frame exceeds the 4 MiB streaming batch limit.");
       if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0 ||
-          width * height * 3 / 2 !== size) throw Error("ZSV2 video frame has an invalid decoded size.");
+          (width * height * 3 / 2 !== size && width * height !== size)) throw Error("ZSV2 video frame has an invalid decoded size.");
       if ((validation.width && validation.width !== width) || (validation.height && validation.height !== height)) {
         throw Error("Changing video dimensions are unsupported.");
       }
@@ -248,10 +250,12 @@ async function readRecord(m: DecoderModule, session: Session, use: (record: RawR
     const output = (): Output => {
       if (copied) throw Error("Internal decoder output was retained twice.");
       copied = true;
-      const grayscale = video && m.HEAPU8.subarray(nativeOutput + width * height, nativeOutput + size).every(v => v === 128);
+      // Luma alone is full range. Older files carry neutral chroma instead.
+      const full = video && size === width * height;
+      const grayscale = full || video && m.HEAPU8.subarray(nativeOutput + width * height, nativeOutput + size).every(v => v === 128);
       const data = m.HEAPU8.slice(nativeOutput, nativeOutput + (grayscale ? width * height : size)).buffer;
       return video
-        ? { kind: "video", data, width, height, time: mediaTime, grayscale }
+        ? { kind: "video", data, width, height, time: mediaTime, grayscale, full }
         : { kind: "audio", data, time: mediaTime, samples, rate, channels };
     };
     use({ kind: video ? "video" : "audio", time: mediaTime, width, height, rate, channels, samples, size, output });
@@ -462,8 +466,9 @@ async function decode(bytes: ArrayBuffer, name: string, operation: number, sourc
     if (!v.videoCount || !v.audioSamples) throw Error("Stream requires video and audio.");
     state.metadata = { name, bytes: inputLength, width: v.width, height: v.height,
       fps: v.videoCount > 1 ? (v.videoCount - 1) / (v.lastVideoForDuration - v.firstVideo) : 0,
-      duration: state.eof ? durationOf(v) : Infinity, audioStart: v.audioStart, rate: v.rate, channels: v.channels };
-    send({ type: "metadata", ...state.metadata, streaming: true, durationKnown: state.eof });
+      duration: state.eof ? durationOf(v) : (m._zsv_info?.(session.handle, 1) || Infinity) / (m._zsv_info?.(session.handle, 1) ? 1000 : 1),
+      turned: m._zsv_info?.(session.handle, 0) === 1, audioStart: v.audioStart, rate: v.rate, channels: v.channels };
+    send({ type: "metadata", ...state.metadata, streaming: true, durationKnown: Number.isFinite(state.metadata.duration) });
   } catch (error) {
     releaseState();
     source?.dispose();
@@ -486,6 +491,7 @@ async function seek(epoch: number, time: number, operation: number) {
     closeSession(player.m, player.session);
     player.source?.rewind();
     player.session = await openSession(player.m, player.input, player.inputLength, player.source);
+    player.m._zsv_skip?.(player.session.handle, Math.floor(time * 1000));
     player.seed = [];
   }
   player.epoch = epoch;
@@ -532,7 +538,7 @@ self.onmessage = (event: MessageEvent) => {
     schedule(async id => {
       let stream: ReadableStream<Uint8Array>;
       if (file instanceof Blob) {
-        if (file.size > ENCODED_LIMIT) throw Error("File exceeds the 64 MiB encoded input limit.");
+        if (file.size > ENCODED_LIMIT) throw Error("File exceeds the 256 MiB encoded input limit.");
         stream = file.stream();
       } else {
         const target = new URL(url, self.location.origin);
@@ -548,7 +554,7 @@ self.onmessage = (event: MessageEvent) => {
   const data = event.data as { type?: string; bytes?: unknown; name?: unknown; epoch?: unknown; time?: unknown };
   if (data.type === "decode") {
     if (!(data.bytes instanceof ArrayBuffer)) return send({ type: "error", message: "Decode request must contain an ArrayBuffer." });
-    if (data.bytes.byteLength > ENCODED_LIMIT) return send({ type: "error", message: "File exceeds the 64 MiB encoded input limit." });
+    if (data.bytes.byteLength > ENCODED_LIMIT) return send({ type: "error", message: "File exceeds the 256 MiB encoded input limit." });
     if (data.bytes.byteLength === 0) return send({ type: "error", message: "ZSV2 input file is empty." });
     if (typeof data.name !== "string") return send({ type: "error", message: "Decode request must contain a file name." });
     /*

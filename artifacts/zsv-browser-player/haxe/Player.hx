@@ -36,7 +36,15 @@ class Player {
   static var started:Float = 0;
   static var muted = false;
   static var volume:Float = .8;
-  static var limit = 64 * 1024 * 1024;
+  static var limit = 256 * 1024 * 1024;
+  // Decoding outruns playback, so a short reserve is enough to start at once.
+  static inline var START_SECONDS = 2.0;
+  static inline var AHEAD_SECONDS = 6.0;
+  static var image:Dynamic;
+  static var pixels:js.lib.Uint32Array;
+  static var unturned = false;
+  static var fullGray:js.lib.Uint32Array;
+  static var videoGray:js.lib.Uint32Array;
   static var generation = 0;
 
   static function el(id:String):Dynamic return Browser.document.getElementById(id);
@@ -73,7 +81,7 @@ class Player {
   }
   static function decode(bytes:Dynamic, name:String, token:Int, ?stream:Dynamic):Void {
     if (token != generation) return;
-    if (bytes != null && bytes.byteLength > limit) { fail("File exceeds the 64 MiB encoded input limit."); return; }
+    if (bytes != null && bytes.byteLength > limit) { fail("File exceeds the 256 MiB encoded input limit."); return; }
     cleanup(); media = null; state("loading", "OPENING STREAM...");
     var url = el("zsv-worker-url").dataset.workerUrl;
     worker = Syntax.code("new Worker({0}, {type:'module'})", url);
@@ -134,15 +142,56 @@ class Player {
       return;
     }
     var frame = frames[0];
-    if (frame == drawn) return;
-    drawn = frame;
-    canvas.width = frame.width; canvas.height = frame.height;
-    var ctx2 = canvas.getContext("2d"), yuv = new js.lib.Uint8Array(frame.data), image = ctx2.createImageData(frame.width, frame.height), ys = frame.width * frame.height;
-    for (y in 0...frame.height) for (x in 0...frame.width) {
-      var yv = yuv[y * frame.width + x], u = frame.grayscale == true ? 0 : yuv[ys + (y >> 1) * (frame.width >> 1) + (x >> 1)] - 128, v = frame.grayscale == true ? 0 : yuv[ys + Std.int(ys / 4) + (y >> 1) * (frame.width >> 1) + (x >> 1)] - 128, p = (y * frame.width + x) * 4;
-      image.data[p] = Math.max(0, Math.min(255, yv + 1.402 * v)); image.data[p + 1] = Math.max(0, Math.min(255, yv - .344 * u - .714 * v)); image.data[p + 2] = Math.max(0, Math.min(255, yv + 1.772 * u)); image.data[p + 3] = 255;
+    // Wide videos are stored a quarter turned so that they fill a portrait
+    // phone. On a wide screen, or a phone held sideways, turn them back.
+    var back = media.turned == true && Browser.window.innerWidth > Browser.window.innerHeight;
+    if (frame == drawn && back == unturned) return;
+    drawn = frame; unturned = back;
+    var w:Int = frame.width, h:Int = frame.height;
+    var cw = back ? h : w, ch = back ? w : h;
+    if (canvas.width != cw || canvas.height != ch || image == null || image.width != cw || image.height != ch) {
+      canvas.width = cw; canvas.height = ch; image = null;
     }
+    var ctx2 = canvas.getContext("2d");
+    if (image == null) { image = ctx2.createImageData(cw, ch); pixels = new js.lib.Uint32Array(image.data.buffer); }
+    paint(new js.lib.Uint8Array(frame.data), w, h, frame.grayscale == true, frame.full == true, back);
     ctx2.putImageData(image, 0, 0);
+  }
+  static function grays(low:Int, high:Int):js.lib.Uint32Array {
+    var table = new js.lib.Uint32Array(256);
+    for (i in 0...256) {
+      var v = Std.int(Math.max(0, Math.min(255, Math.round((i - low) * 255 / (high - low)))));
+      table[i] = 0xFF000000 | (v << 16) | (v << 8) | v;
+    }
+    return table;
+  }
+  static function byte(v:Int):Int return v < 0 ? 0 : v > 255 ? 255 : v;
+  /** Whole pixels at a time : this runs for every picture shown. */
+  static function paint(yuv:js.lib.Uint8Array, w:Int, h:Int, gray:Bool, full:Bool, back:Bool):Void {
+    var out = pixels, at = 0, size = w * h;
+    // Turned back, a stored column read from the right is a line of the screen.
+    var lines = back ? w : h, length = back ? h : w;
+    if (gray) {
+      if (fullGray == null) { fullGray = grays(0, 255); videoGray = grays(16, 235); }
+      var table = full ? fullGray : videoGray;
+      if (!back) { for (i in 0...size) out[i] = table[yuv[i]]; return; }
+      for (y in 0...lines) {
+        var from = w - 1 - y;
+        for (x in 0...length) { out[at++] = table[yuv[from]]; from += w; }
+      }
+      return;
+    }
+    var half = w >> 1, us = size, vs = size + (size >> 2);
+    for (y in 0...lines) for (x in 0...length) {
+      var sx = back ? w - 1 - y : x, sy = back ? x : y, c = (sy >> 1) * half + (sx >> 1);
+      var l = (yuv[sy * w + sx] - 16) * 298 + 128, u = yuv[us + c] - 128, v = yuv[vs + c] - 128;
+      out[at++] = 0xFF000000 | (byte((l + 516 * u) >> 8) << 16) | (byte((l - 100 * u - 208 * v) >> 8) << 8) | byte((l + 409 * v) >> 8);
+    }
+  }
+  /** Follows the screen, for every picture of fast videos. Sound does not depend on it. */
+  static function follow():Void {
+    if (media != null && running) draw(position());
+    Browser.window.requestAnimationFrame(function(_) follow());
   }
   static function tick(_:Float):Void {
     if (media == null) return;
@@ -157,7 +206,8 @@ class Player {
     fill();
   }
   static function through():Float return independentAudio ? media.duration : Math.min(media.duration, media.streaming == true ? audioThrough : Math.min(videoThrough, audioThrough));
-  static function buffered():Bool return eof || Math.min(videoThrough, audioThrough) - offset >= Math.min(30, media.duration - offset);
+  static function buffered():Bool return eof || full() || Math.min(videoThrough, audioThrough) - offset >= Math.min(START_SECONDS, media.duration - offset);
+  static function full():Bool return queuedBytes > queueLimit - batchLimit || frames.length + audio.length > 8000;
   static function position():Float return running ? Math.min(through(), Math.max(offset, offset + ctx.currentTime - started)) : offset;
   static function stopSources():Void {
     for (s in sources) { s.onended = null; try s.stop() catch (_) {}; s.disconnect(); }
@@ -173,10 +223,10 @@ class Player {
   }
   static function fill():Void {
     if (media == null || worker == null || pending || eof) return;
-    if ((media.streaming == true ? Math.min(videoThrough, audioThrough) : independentAudio ? videoThrough : through()) - position() >= (media.streaming == true ? 30 : 1.5)) return;
+    if ((media.streaming == true ? Math.min(videoThrough, audioThrough) : independentAudio ? videoThrough : through()) - position() >= (media.streaming == true ? AHEAD_SECONDS : 1.5)) return;
     // Reserve one entire transferred batch before granting the worker credit.
-    if (queuedBytes > queueLimit - batchLimit || frames.length + audio.length > 8000) {
-      if (!running && (media.streaming == true || through() <= offset + .1)) fail("30-second buffer exceeds the 192 MiB playback limit. Use a lower resolution.");
+    if (full()) {
+      if (!running && through() <= offset + .1) fail("The video exceeds the 192 MiB playback limit. Use a lower resolution.");
       return;
     }
     pending = true; worker.postMessage({type:"pull", epoch:epoch});
@@ -193,10 +243,12 @@ class Player {
     videoThrough = batch.videoThrough; audioThrough = batch.audioThrough; eof = batch.eof;
     if (media.streaming == true) {
       if (batch.durationKnown == true) { media.duration = batch.duration; media.durationKnown = true; }
+      // The length announced by the file is only what the source claimed.
+      else if (media.durationKnown == true && batch.duration > media.duration) media.duration = batch.duration;
       el("zsv-seek").max = media.durationKnown == true ? media.duration : Math.max(0, Math.min(videoThrough, audioThrough));
       text("zsv-duration", media.durationKnown == true ? seconds(media.duration) : "STREAM");
       root.dataset.bufferedSeconds = Std.string(Math.max(0, Math.min(videoThrough, audioThrough) - position()));
-      if (!running) state("buffering", "BUFFERING " + Std.int(Math.max(0, Math.min(videoThrough, audioThrough) - offset)) + " / 30s");
+      if (!running) state("buffering", "BUFFERING " + Std.int(Math.max(0, Math.min(videoThrough, audioThrough) - offset)) + " / " + Std.int(START_SECONDS) + "s");
     }
     prune(position());
     if (!running && (media.streaming == true ? buffered() : (through() > offset + .1 || eof))) {
@@ -269,7 +321,7 @@ class Player {
   static function loadFile(file:Dynamic):Void {
     if (file == null) return;
     var token = beginLoad();
-    if (file.size > limit) { fail("File exceeds the 64 MiB encoded input limit."); return; }
+    if (file.size > limit) { fail("File exceeds the 256 MiB encoded input limit."); return; }
     if (Syntax.code("typeof {0}.stream === 'function'", file)) {
       decode(null, file.name, token, {type:"stream", file:file, name:file.name}); return;
     }
@@ -291,5 +343,8 @@ class Player {
     el("zsv-volume").oninput = function(_) { volume = Std.parseFloat(el("zsv-volume").value) / 100; root.dataset.volume = Std.string(volume); muted = false; root.dataset.muted = "false"; if (gain != null) gain.gain.value = volume; };
     el("zsv-seek").oninput = function(_) seek(Std.parseFloat(el("zsv-seek").value));
   }
-  public static function main():Void mount();
+  public static function main():Void {
+    mount();
+    if (Syntax.code("typeof window.requestAnimationFrame === 'function'")) follow();
+  }
 }

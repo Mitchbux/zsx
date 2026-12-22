@@ -411,24 +411,56 @@ async function testAudioSchedulingAndPause() {
   assert.equal(Player.position(), pausedAt, "pause must stop the playback clock");
 }
 
-async function testThirtySecondStartupBuffer() {
+async function testShortStartupBuffer() {
   const runtime = makeRuntime();
   const { Player } = runtime;
   const worker = await loadMetadata(runtime, "stream.zsv", { streaming: true, duration: 60, durationKnown: true });
-  sendBatch(worker, runtime, { videoThrough: 10, audioThrough: 10, audio: [audio(0, 10)] });
+  sendBatch(worker, runtime, { videoThrough: 1, audioThrough: 1, audio: [audio(0, 1)] });
   Player.play();
   await runtime.flush();
-  assert.equal(Player.running, false, "must not start with only ten seconds");
-  sendBatch(worker, runtime, { videoThrough: 30, audioThrough: 30, audio: [audio(10, 20)] });
-  assert.equal(Player.running, true, "starts with thirty seconds");
+  assert.equal(Player.running, false, "must not start with only one second");
+  sendBatch(worker, runtime, { videoThrough: 3, audioThrough: 3, audio: [audio(1, 2)] });
+  assert.equal(Player.running, true, "starts with a short reserve");
+  const pulls = () => worker.messages.filter((x) => x.message.type === "pull").length;
+  const before = pulls();
+  sendBatch(worker, runtime, { videoThrough: 10, audioThrough: 10, audio: [audio(3, 7)] });
+  assert.equal(pulls(), before, "does not decode far ahead of what is shown");
   const ctx = runtime.audioContexts[0];
   Player.videoThrough = 0.2;
-  ctx.currentTime = 5;
+  ctx.currentTime = 1;
   runtime.runAllIntervals();
   assert.equal(Player.running, true, "audio must continue despite a video stall");
   assert.ok(ctx.sources.every(s => !s.stopped));
   Player.pause();
   assert.ok(ctx.sources.every(s => s.stopped));
+}
+
+async function testPicturesAndTurn() {
+  // 2 wide, 4 high, as stored. Turned clockwise from a 4x2 picture 1..8.
+  const stored = new Uint8Array([5, 1, 6, 2, 7, 3, 8, 4]);
+  for (const [turned, wide, expected, width] of [
+    [true, false, [5, 1, 6, 2, 7, 3, 8, 4], 2],
+    [true, true, [1, 2, 3, 4, 5, 6, 7, 8], 4],
+    [false, true, [5, 1, 6, 2, 7, 3, 8, 4], 2],
+  ]) {
+    const runtime = makeRuntime();
+    runtime.context.innerWidth = wide ? 800 : 400;
+    runtime.context.innerHeight = wide ? 400 : 800;
+    const worker = await loadMetadata(runtime, "turn.zsv", { width: 2, height: 4, turned });
+    sendBatch(worker, runtime, { videoThrough: 1, audioThrough: 1,
+      frames: [{ time: 0, width: 2, height: 4, grayscale: true, full: true, data: stored }] });
+    runtime.Player.draw(0);
+    assert.equal(runtime.elements.get("zsv-canvas").width, width);
+    assert.deepEqual([...runtime.Player.pixels].map(p => p & 255), expected);
+    assert.ok([...runtime.Player.pixels].every(p => p >>> 24 === 255));
+  }
+  // Older gray files hold limited range : 16 is black and 235 is white.
+  const runtime = makeRuntime();
+  const worker = await loadMetadata(runtime);
+  sendBatch(worker, runtime, { videoThrough: 1, audioThrough: 1,
+    frames: [{ ...frame(0), grayscale: true, data: new Uint8Array([16, 235, 0, 255, 128, 128]) }] });
+  runtime.Player.draw(0);
+  assert.deepEqual([...runtime.Player.pixels].map(p => p & 255), [0, 255, 0, 255]);
 }
 
 async function testIndependentAudioSurvivesVideoStall() {
@@ -647,7 +679,8 @@ const tests = [
   ["credit bounds and consumption release", testCreditBoundsAndRelease],
   ["audio scheduling timestamps and pause", testAudioSchedulingAndPause],
   ["independent audio survives video stall", testIndependentAudioSurvivesVideoStall],
-  ["thirty-second startup buffer", testThirtySecondStartupBuffer],
+  ["short startup buffer", testShortStartupBuffer],
+  ["gray range and quarter turn", testPicturesAndTurn],
   ["seek cancellation and replacement", testSeekCancellationAndReplacement],
   ["buffering coverage and EOF replay", testBufferingAndEofReplay],
   ["bounded queue allocations", testQueueAllocationLimits],

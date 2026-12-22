@@ -74,3 +74,4 @@ outputs/zsv-player-tests/last-run.json
 /outputs/zxh-frequency/
 /outputs/enwik9-analysis/
 /generated-artifacts/
+__pycache__/

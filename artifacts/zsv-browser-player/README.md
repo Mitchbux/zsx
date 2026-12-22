@@ -9,8 +9,12 @@ See [sample encoding instructions](public/sample/README.md) and the
 
 ## Playback
 
-- Click **Load Sample** to begin streaming; playback starts after 30 seconds of
-  decoded audio and video are ready (or the remaining duration for a shorter file).
+- Click **Load Sample** to begin streaming; playback starts once two seconds
+  of decoded audio and video are ready; about six seconds are kept ahead.
+- Files made by `tools/zsv` are full-range black and white. Older files are still
+  read, and their blacks and whites are no longer washed out.
+- Wide videos stored a quarter turned fill a portrait phone, and are shown
+  upright when the screen is wider than high.
 - Controls overlay the video, with centered play/pause and a 5 px seek track.
   They hide after two seconds and reappear on pointer, touch, or keyboard activity.
 - Fullscreen, volume, seeking, and local ZSV2 files are supported.
@@ -70,14 +74,15 @@ Changing GitHub does not itself republish the Replit site.
 
 ## Memory and seeking
 
-Encoded input is limited to 64 MiB; its incremental byte cache supports replay.
+Encoded input is limited to 256 MiB; its incremental byte cache supports replay.
 WASM memory is capped at 256 MiB. The rolling decoded queue is capped at
 192 MiB / 8192 records, with pull batches of at most 4 MiB / 128 outputs.
 Grayscale frames transfer luma only. Web Audio buffers and canvas storage are
 additional allocations, not part of the decoded-queue budget.
 
-Seeking restarts decoding from the cached stream beginning to preserve codec
-state; late seeks can take tens of seconds. Seek generations discard obsolete
+Seeking restarts from the key picture before the target, for files that announce
+`zsv_key_seconds`. Older files are decoded again from the beginning, and late
+seeks in them can take tens of seconds. Seek generations discard obsolete
 results. File replacement terminates the old worker and audio context.
 
 ## Verification

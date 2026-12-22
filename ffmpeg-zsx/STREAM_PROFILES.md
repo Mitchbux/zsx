@@ -1,4 +1,8 @@
-# Video entropy profiles
+# Stream profiles
+
+New files use version **3**, described at the end. Versions 1 and 2 stay readable.
+
+# Video entropy profiles, versions 1 and 2
 
 ZSXD video version **1** remains read-only compatible and accepts only production
 ZSX1 chunks. New encodes use ZSXD version **2**, in both extradata and every
@@ -51,3 +55,52 @@ New models require under 39 MiB of tables; trials run sequentially. Total
 playback memory additionally includes compressed input, frames, audio and
 FFmpeg state. WASM retains its 128 MiB maximum with non-aborting malloc.
 
+
+
+# Version 3: the fast ZSX coder
+
+Video (`ZSXD`) and audio (`ZSXM`) version 3 share `src/zsx_fast_video.c`. It is
+the prediction half of the fast ZSX compressor: a range
+coder, fast and slow adaptive bit counters, and a small logistic mixer that weighs
+three guesses for every bit. The sorting half (BWT) was tried on the same
+coefficients and produced larger files, so it is not used here.
+
+For pictures, everything after the source is integer arithmetic. The decoder therefore
+rebuilds exactly the pictures the encoder predicted from, on every machine.
+
+## Video
+
+Extradata, 16 bytes: `ZSXD`, version 3, pixel format 0, quality 1-100, gray flag
+(1: brightness only, full range, `gray` output), width and height (LE uint32).
+
+Every packet starts with 16 bytes:
+
+| Offset | Meaning |
+|---|---|
+| 0 | ASCII `ZSXD` |
+| 4 | Version, 3 |
+| 5 | 1 when predicted from the previous picture, 0 for a key picture |
+| 6 | Quality |
+| 7 | Zero |
+| 8 | Pictures since the key picture (uint32) |
+| 12 | CRC-32 of bytes 0-11 and the payload (uint32) |
+
+A missing or out of order picture is refused until the next key picture.
+Pictures use 16x16 blocks, copied with half-pixel motion or predicted from their
+neighbours, an 8x8 integer transform, and an edge filter. What the coder has
+learned is kept from picture to picture and forgotten at each key picture, so a
+key picture is a true starting point.
+
+## Audio
+
+Same transform, header, step and CRC as version 2, with 3 in the version byte.
+The payload holds the frequency levels coded one by one; the raw length field
+counts levels. Packets stay independent of each other.
+
+## Container metadata
+
+`zsv_profile=2` is unchanged. Optional and informative: `zsv_turn` (1: turned a
+quarter clockwise for portrait screens), `zsv_key_seconds` (longest time between
+key pictures), `zsv_duration_ms` (length announced by the source).
+
+`-zsx_format 2` on either encoder writes files for older players.

@@ -24,7 +24,7 @@ export class IncrementalSource {
         if (next.done) { this.ended = true; break; }
         if (!next.value.length) continue;
         this.bytes += next.value.length;
-        if (this.bytes > this.limit) throw Error("File exceeds the 64 MiB encoded input limit.");
+        if (this.bytes > this.limit) throw Error("File exceeds the 256 MiB encoded input limit.");
         this.chunks.push(next.value);
       } finally {
         if (timeout !== undefined) clearTimeout(timeout);

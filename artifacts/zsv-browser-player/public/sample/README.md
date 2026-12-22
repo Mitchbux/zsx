@@ -7,7 +7,7 @@ The active demo now uses the **entire original** snowboard recording
 App Storage through `/api/demo/snowboard-full.zsv`; the 59,720,317-byte
 asset is not committed to Git. It remains 270×480, grayscale, 25 fps with
 stereo audio and candidate16 quality 70. Load Sample resumes the audio
-context during the user gesture and starts playback after 30 seconds are
+context during the user gesture and starts playback after two seconds are
 buffered. Controls overlay the video and disappear after 2 seconds.
 
 To reproduce, use the encoding commands below but omit `-ss 30` and `-t 30`.
@@ -21,10 +21,9 @@ grayscale, 25 fps, source 00:30–01:00, original stereo 44.1 kHz audio.
 It uses quality 70, candidate16, and MDCT audio step 0.016.
 
 The player downloads and decodes incrementally in one pass, buffering
-30 seconds before playback (or all remaining media at EOF). A 30-second
-demo therefore buffers completely before starting. Packet checks remain;
+two seconds before playback (or all remaining media at EOF). Packet checks remain;
 there is no separate full-file validation pass. Seeking replays cached
-encoded bytes. Encoded input is capped at 64 MiB; decoded queues at 192 MiB.
+encoded bytes. Encoded input is capped at 256 MiB; decoded queues at 192 MiB.
 Grayscale frames retain only luma in the browser queue.
 
 Recreate the source with stock FFmpeg:
@@ -126,3 +125,9 @@ Verify the active demo against native decoding, including corruption checks:
 ZSV_PARITY_SAMPLE="$PWD/artifacts/zsv-browser-player/public/sample/demo-stream-30s.zsv" \
   node artifacts/zsv-browser-player/tests/wasm-native-parity.mjs
 ```
+
+## Fast format fixture
+
+`turned-gray-2997fps.zsv` is a synthetic FFmpeg test pattern (`testsrc2` 320x180,
+30000/1001 fps, 9 seconds, `sine` 440 Hz) converted by `tools/zsv` with default
+options. `tests/fast-format.mjs` uses it.
