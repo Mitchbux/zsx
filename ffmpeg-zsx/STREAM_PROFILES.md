@@ -104,3 +104,30 @@ quarter clockwise for portrait screens), `zsv_key_seconds` (longest time between
 key pictures), `zsv_duration_ms` (length announced by the source).
 
 `-zsx_format 2` on either encoder writes files for older players.
+
+# Version 4: pictures that are light to decode
+
+Video only, the default since it exists; sound stays at version 3. Versions 1 to
+3 are still read. A player older than version 4 refuses these files, and
+`-zsx_format 3` still writes for it. The extradata and the packet header are the
+ones of version 3 with 4 in the version byte. The code is `src/zsx_light_video.c`.
+
+The work was moved from the decoder to the encoder, which takes three to six times
+as long as for version 3.
+
+- **Symbols.** A block that only follows its neighbours is one symbol. A
+  coefficient is one symbol too, for the zeroes before it and its size, plus a
+  flat sign bit. Each symbol is one table look-up (rANS, 11-bit frequencies,
+  32-bit state, 16 bits read at a time). Version 3 weighs three guesses for each
+  bit instead.
+- **Tables** follow the symbols seen, on both sides alike, at the end of a row of
+  blocks. They start over at each key picture.
+- **Motion** by quarters of a pixel through four neighbours, for a 16x16 block or
+  each of its 8x8 quarters. Chroma is interpolated from two by two pixels.
+- **Transform** is the 8x8 one of H.264: additions and shifts on 16 bits.
+- **Edge filter** as in version 3, left out between untouched blocks whose
+  vectors are less than one pixel apart.
+
+The decoder uses integers only. The payload is the size of the symbols (LE uint32),
+the symbols, then the flat bits. A picture is refused unless both parts are used
+up exactly and the rANS state ends on 65536.
