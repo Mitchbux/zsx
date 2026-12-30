@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
+#include <math.h>
 
 // .:: / auxilary memory routines /::.
 // ...................................
@@ -121,19 +122,21 @@ static uint32_t zsx_get32(const byte *p) {
 }
 
 
-//buffer size : 32Mb
-#define zsx_buffer 0x2000000
-//chunk size : 24Mb. Text is short enough to be sorted whole once its words are
-//coded, anything else is cut in two
-#define zsx_chunk 0x1800000
+//buffer size : 160Mb
+#define zsx_buffer 0xA000000
+//chunk size : 48Mb, sorted whole. A larger one gives a better ratio but takes
+//longer, and about eight times its size in memory. Up to 128Mb fits the buffer
+#define zsx_chunk 0x3000000
 #define zsx_byte 0x100
 //The header stores the original length, the coded length, the mark and a spare
 //zero. Header integers are 32-bit little endian.
 #define header_sizes 16
 //marks an encoded buffer, so stacked passes are undone exactly as often as
 //they were applied and plain data is never mistaken for a pass
-#define zsx_mark 0x3558535A
-//what older versions wrote : no parts, no words. Still read, never written
+#define zsx_mark 0x3658535A
+//what older versions wrote, still read, never written : parts of 16Mb at most
+//with two sides and no rows, and before that no parts and no words
+#define zsx_mark_two 0x3558535A
 #define zsx_mark_old 0x3358535A
 
 
@@ -395,8 +398,333 @@ static void zsx_sort_lms_byte(const byte *T, int *SA, int *C, int *B, int n, int
 	}
 }
 
+// .::/ zsx_crew /::.
+// Shares numbered jobs between threads : each one takes the next job left. It
+// works with whatever threads it gets, down to the caller alone.
+// .................................
+
+#define zsx_crew_max 8
+
+typedef struct {
+	void (*work)(void *arg, int job);
+	void *arg;
+	volatile LONG next;
+	int jobs;
+} zsx_crew_t;
+
+//what next was, and one more in it, whoever else does the same
+static int zsx_crew_next(volatile LONG *next) {
+	int job = 1;
+	__asm__ __volatile__("lock; xaddl %0, (%1)" : "=r"(job) : "r"(next), "0"(job) : "memory");
+	return job;
+}
+
+static DWORD WINAPI zsx_crew_thread(LPVOID arg) {
+	zsx_crew_t *c = arg;
+	int job;
+	while((job = zsx_crew_next(&c->next)) < c->jobs) c->work(c->arg, job);
+	return 0;
+}
+
+static void zsx_crew(void (*work)(void*, int), void *arg, int jobs) {
+	zsx_crew_t c = {work, arg, 0, jobs};
+	HANDLE t[zsx_crew_max];
+	SYSTEM_INFO info;
+	GetSystemInfo(&info);
+	int want = (int)info.dwNumberOfProcessors, n = 0;
+	if(want > zsx_crew_max) want = zsx_crew_max;
+	if(want > jobs) want = jobs;
+	while(n < want-1 && (t[n] = CreateThread(NULL, 0, zsx_crew_thread, &c, 0, NULL))) n++;
+	zsx_crew_thread(&c);
+	for(int i=0;i<n;i++) {
+		WaitForSingleObject(t[i], INFINITE);
+		CloseHandle(t[i]);
+	}
+}
+
+// .::/ zsx_ties /::.
+// Sorts the suffixes of a line of names, what zsx_sais_byte is left with once
+// it has named its pieces. Suffixes that start with the same name are a group,
+// and no group depends on another : the threads share them, and read a few more
+// names of each suffix until they differ. The few that agree for very long are
+// settled by the ranks of the others, twice as far each round.
+// .................................
+
+//where the line is cut in jobs, how many keys deep we read before giving up
+#define zsx_ties_jobs 256
+#define zsx_ties_deep 16
+//under this the recursion is as good
+#define zsx_ties_least 0x10000
+
+typedef struct { uint64_t key; int at; } zsx_tie_t;
+typedef struct { int at, len; } zsx_group_t;
+
+typedef struct {
+	const int *T;
+	int *SA, *start, *rank;
+	int m, names, bits, per;	//a key holds per names of so many bits
+	int reach;					//how reach the ranks are good for
+	zsx_group_t *group, *left;	//groups to settle, and those still equal after
+	int groups;
+	int cut[zsx_ties_jobs+1];
+	int from[zsx_ties_jobs+1], count[zsx_ties_jobs];
+	volatile LONG failed;
+} zsx_ties_t;
+
+static void zsx_tie_sort(zsx_tie_t *a, int n) {
+	while(n > 12) {
+		uint64_t x = a[n>>2].key, y = a[n>>1].key, z = a[n-1-(n>>2)].key, t;
+		if(x > y) t = x, x = y, y = t;
+		if(y > z) y = x > z ? x : z;
+		int lo = 0, i = 0, hi = n;
+		while(i < hi) {
+			uint64_t k = a[i].key;
+			if(k == y) { i++; continue; }
+			zsx_tie_t s = a[i];
+			if(k < y) { a[i++] = a[lo]; a[lo++] = s; }
+			else { a[i] = a[--hi]; a[hi] = s; }
+		}
+		//the smaller side first, so the stack stays short
+		if(lo < n-hi) { zsx_tie_sort(a, lo); a += hi; n -= hi; }
+		else { zsx_tie_sort(a+hi, n-hi); n = lo; }
+	}
+	for(int i=1;i<n;i++) {
+		zsx_tie_t s = a[i];
+		int j = i;
+		while(j && a[j-1].key > s.key) a[j] = a[j-1], j--;
+		a[j] = s;
+	}
+}
+
+//sorts a group whose first deep names agree. Returns the end of the list of
+//those that still agree once we went as far as we care to
+static zsx_group_t *zsx_ties_group(zsx_ties_t *t, zsx_tie_t *tie, int at, int n, int deep, zsx_group_t *left) {
+	const int *T = t->T;
+	int *SA = t->SA, m = t->m, per = t->per, bits = t->bits, limit = 1+per*zsx_ties_deep;
+	if(n == 2) {
+		//the most common of all : no need of keys
+		int a = SA[at], b = SA[at+1], reach = a>b ? a : b, k = deep;
+		while(k < limit && reach+k < m && T[a+k] == T[b+k]) k++;
+		if(reach+k >= m) { SA[at] = reach; SA[at+1] = a+b-reach; return left; }
+		if(k < limit) {
+			if(T[a+k] > T[b+k]) SA[at] = b, SA[at+1] = a;
+			return left;
+		}
+	}
+	if(deep >= limit) {
+		left->at = at; left->len = n;
+		return left+1;
+	}
+	for(int i=0;i<n;i++) {
+		int p = SA[at+i], q = p+deep;
+		uint64_t key = 0;
+		if(i+8 < n) zsx_fetch(T+SA[at+i+8]+deep);
+		if(q+per <= m) for(int k=0;k<per;k++) key = key<<bits | (uint32_t)(T[q+k]+1);
+		else for(int k=0;k<per;k++) key = key<<bits | (uint32_t)(q+k<m ? T[q+k]+1 : 0);
+		tie[i].key = key; tie[i].at = p;
+	}
+	zsx_tie_sort(tie, n);
+	for(int i=0;i<n;i++) SA[at+i] = tie[i].at;
+	//the keys are lost to the groups inside this one, so note where they end :
+	//the sign of a position says it goes with the next
+	for(int i=0;i<n-1;i++) if(tie[i].key == tie[i+1].key) SA[at+i] = ~SA[at+i];
+	for(int i=0;i<n;) {
+		int j = i;
+		while(SA[at+j] < 0) SA[at+j] = ~SA[at+j], j++;
+		j++;
+		if(j-i > 1) left = zsx_ties_group(t, tie, at+i, j-i, deep+per, left);
+		i = j;
+	}
+	return left;
+}
+
+static void zsx_ties_first(void *arg, int job) {
+	zsx_ties_t *t = arg;
+	int *start = t->start, big = 0;
+	for(int g=t->cut[job];g<t->cut[job+1];g++)
+		if(start[g+1]-start[g] > big) big = start[g+1]-start[g];
+	if(big < 2) return;
+	zsx_tie_t *tie = malloc((size_t)big*sizeof(zsx_tie_t));
+	if(!tie) { t->failed = 1; return; }
+	//a group has two suffixes at least, so a job has room for half its share
+	zsx_group_t *left = t->left+start[t->cut[job]]/2, *end = left;
+	for(int g=t->cut[job];g<t->cut[job+1];g++)
+		if(start[g+1]-start[g] > 1)
+			end = zsx_ties_group(t, tie, start[g], start[g+1]-start[g], 1, end);
+	t->from[job] = left-t->left;
+	t->count[job] = end-left;
+	free(tie);
+}
+
+//a round of ranks : every group is sorted by what follows it far enough. The
+//ranks only change once all the groups are done
+static void zsx_ties_round(void *arg, int job) {
+	zsx_ties_t *t = arg;
+	int *SA = t->SA, big = 0, reach = t->reach, m = t->m;
+	for(int g=t->cut[job];g<t->cut[job+1];g++) if(t->group[g].len > big) big = t->group[g].len;
+	if(!big) return;
+	zsx_tie_t *tie = malloc((size_t)big*sizeof(zsx_tie_t));
+	if(!tie) { t->failed = 1; return; }
+	for(int g=t->cut[job];g<t->cut[job+1];g++) {
+		int at = t->group[g].at, n = t->group[g].len;
+		for(int i=0;i<n;i++) {
+			int p = SA[at+i];
+			tie[i].key = p < m-reach ? (uint32_t)t->rank[p+reach]+1 : 0;
+			tie[i].at = p;
+		}
+		zsx_tie_sort(tie, n);
+		for(int i=0;i<n;i++)
+			SA[at+i] = i<n-1 && tie[i].key == tie[i+1].key ? ~tie[i].at : tie[i].at;
+	}
+	free(tie);
+}
+
+static void zsx_ties_rank(void *arg, int job) {
+	zsx_ties_t *t = arg;
+	int *SA = t->SA;
+	if(t->cut[job] == t->cut[job+1]) return;
+	zsx_group_t *left = t->left+t->group[t->cut[job]].at/2, *end = left;
+	for(int g=t->cut[job];g<t->cut[job+1];g++) {
+		int at = t->group[g].at, stop = at+t->group[g].len;
+		while(at < stop) {
+			int j = at;
+			while(SA[j] < 0) SA[j] = ~SA[j], t->rank[SA[j]] = at, j++;
+			t->rank[SA[j]] = at;
+			if(++j-at > 1) end->at = at, end->len = j-at, end++;
+			at = j;
+		}
+	}
+	t->from[job] = left-t->left;
+	t->count[job] = end-left;
+}
+
+//brings together what the jobs left, returns how many suffixes that makes
+static int zsx_ties_gather(zsx_ties_t *t, zsx_group_t *to) {
+	int n = 0, all = 0;
+	for(int j=0;j<zsx_ties_jobs;j++)
+		for(int i=0;i<t->count[j];i++) {
+			to[n] = t->left[t->from[j]+i];
+			all += to[n++].len;
+		}
+	t->group = to; t->groups = n;
+	//the same amount of work for each job
+	int g = 0, sum = 0;
+	for(int j=0;j<zsx_ties_jobs;j++) {
+		t->cut[j] = g;
+		while(g < n && sum < (double)all*(j+1)/zsx_ties_jobs) sum += to[g++].len;
+	}
+	t->cut[zsx_ties_jobs] = n;
+	memset(t->count, 0, sizeof(t->count));
+	return all;
+}
+
+static int zsx_ties_ranks_from(zsx_ties_t *t) {
+	int m = t->m, g = 0;
+	t->rank = malloc((size_t)m*sizeof(int));
+	if(!t->rank) return 0;
+	for(int i=0;i<m;) {
+		if(g < t->groups && t->group[g].at == i) {
+			for(int j=0;j<t->group[g].len;j++) t->rank[t->SA[i+j]] = i;
+			i += t->group[g++].len;
+		} else t->rank[t->SA[i]] = i, i++;
+	}
+	return 1;
+}
+
+//sorts the m suffixes of T into SA, T holds names from 0. Returns 0 when it
+//would rather not, T is as it was and the recursion can take over
+static int zsx_ties(const int *T, int *SA, int m, int names) {
+	if(m < zsx_ties_least) return 0;
+	zsx_ties_t *t = zsx_new(zsx_ties_t, 1);
+	int ok = 0;
+	if(!t) return 0;
+	int *start = t->start = zsx_new(int, (size_t)names+2);
+	zsx_group_t *one = malloc(((size_t)m/2+1)*sizeof(zsx_group_t)), *two = 0;
+	t->left = one;
+	if(!start || !one) goto done;
+	t->T = T; t->SA = SA; t->m = m; t->names = names;
+	t->bits = 1;
+	while(((int64_t)1<<t->bits) <= names) t->bits++;
+	t->per = 64/t->bits;
+	if(t->per > 8) t->per = 8;
+
+	for(int i=0;i<m;i++) start[T[i]+2]++;
+	for(int i=2;i<=names+1;i++) start[i] += start[i-1];
+	for(int i=0;i<m;i++) SA[start[T[i]+1]++] = i;
+	for(int j=0,g=0;j<zsx_ties_jobs;j++) {
+		t->cut[j] = g;
+		while(g < names && start[g] < (double)m*(j+1)/zsx_ties_jobs) g++;
+	}
+	t->cut[zsx_ties_jobs] = names;
+	zsx_crew(zsx_ties_first, t, zsx_ties_jobs);
+	if(t->failed) goto done;
+
+	int all = 0;
+	for(int j=0;j<zsx_ties_jobs;j++) all += t->count[j];
+	if(all) {
+		two = malloc(((size_t)m/2+1)*sizeof(zsx_group_t));
+		if(!two) goto done;
+		all = zsx_ties_gather(t, two);
+		//too much in common, this is what the recursion is for
+		if(all > m/4 || !zsx_ties_ranks_from(t)) goto done;
+		for(t->reach=1+t->per*zsx_ties_deep;all;) {
+			t->left = t->group == one ? two : one;
+			zsx_crew(zsx_ties_round, t, zsx_ties_jobs);
+			if(t->failed) goto done;
+			zsx_crew(zsx_ties_rank, t, zsx_ties_jobs);
+			zsx_group_t *spare = t->group;
+			all = zsx_ties_gather(t, spare);
+			if(t->reach > m/2) t->reach = m; else t->reach *= 2;
+		}
+	}
+	ok = 1;
+done:
+	free(t->rank); free(one); free(two);
+	zsx_del(start); zsx_del(t);
+	return ok;
+}
+
+//gives a number to each sorted piece, the same one to pieces that are the same.
+//Lengths are left where the names go, so first every thread marks the pieces
+//that differ from the one before, by their sign, then hands out the names
+typedef struct {
+	const byte *T;
+	int *SA, n, m;
+	int first[zsx_ties_jobs+1];
+} zsx_name_t;
+
+static void zsx_name_mark(void *arg, int job) {
+	zsx_name_t *t = arg;
+	const byte *T = t->T;
+	int *SA = t->SA, *size = SA+t->m, n = t->n, names = 0;
+	int i = (int)((int64_t)t->m*job/zsx_ties_jobs), end = (int)((int64_t)t->m*(job+1)/zsx_ties_jobs);
+	int q = n, qlen = 0;
+	if(i) q = SA[i-1]&0x7FFFFFFF, qlen = size[q>>1];
+	for(;i<end;i++) {
+		if(i+zsx_ahead < end) {
+			zsx_fetch(size+(SA[i+zsx_ahead]>>1));
+			zsx_fetch(T+SA[i+zsx_ahead]);
+		}
+		int p = SA[i], plen = size[p>>1], j = 0;
+		if(plen == qlen && q+plen < n) while(j<plen && T[p+j]==T[q+j]) j++;
+		if(j < plen || !j) SA[i] = p | (int)0x80000000, names++;
+		q = p; qlen = plen;
+	}
+	t->first[job+1] = names;
+}
+static void zsx_name_give(void *arg, int job) {
+	zsx_name_t *t = arg;
+	int *SA = t->SA, *size = SA+t->m, name = t->first[job];
+	int i = (int)((int64_t)t->m*job/zsx_ties_jobs), end = (int)((int64_t)t->m*(job+1)/zsx_ties_jobs);
+	for(;i<end;i++) {
+		if(i+zsx_ahead < end) zsx_fetch(size+((SA[i+zsx_ahead]&0x7FFFFFFF)>>1));
+		if(SA[i] < 0) name++, SA[i] &= 0x7FFFFFFF;
+		size[SA[i]>>1] = name;
+	}
+}
+
 static int zsx_name_lms_byte(const byte *T, int *SA, int n, int m) {
-	int i, j, p, q, plen, qlen, name, diff, c0, c1;
+	int i, j, p, c0, c1;
 	for(i=0;(p = SA[i]) < 0;i++) SA[i] = ~p;
 	if(i < m)
 		for(j=i,i++;;i++)
@@ -413,21 +741,18 @@ static int zsx_name_lms_byte(const byte *T, int *SA, int n, int m) {
 			do c1 = c0; while(--i >= 0 && (c0 = T[i]) >= c1);
 		}
 	}
-	for(i=0,name=0,q=n,qlen=0;i<m;i++) {
-		p = SA[i]; plen = SA[m+(p>>1)]; diff = 1;
-		if(plen == qlen && q+plen < n) {
-			for(j=0;j<plen && T[p+j]==T[q+j];j++);
-			if(j == plen) diff = 0;
-		}
-		if(diff) name++, q = p, qlen = plen;
-		SA[m+(p>>1)] = name;
-	}
-	return name;
+	zsx_name_t t;
+	t.T = T; t.SA = SA; t.n = n; t.m = m; t.first[0] = 0;
+	zsx_crew(zsx_name_mark, &t, zsx_ties_jobs);
+	for(i=0;i<zsx_ties_jobs;i++) t.first[i+1] += t.first[i];
+	zsx_crew(zsx_name_give, &t, zsx_ties_jobs);
+	return t.first[zsx_ties_jobs];
 }
 
-//sorts the suffixes, SA has room for n+fs. With bwt on it leaves the transform
-//in SA instead and returns the primary index. Negative if out of memory
-static int zsx_sais_byte(const byte *T, int *SA, int fs, int n, int k, int bwt) {
+//leaves the transform in SA and returns the primary index, negative if out of
+//memory. Rows gets where the suffix that starts each 1<<step bytes was sorted
+static int zsx_sais_byte(const byte *T, int *SA, int n, int *rows, int step) {
+	int k = zsx_byte, mask = (1<<step)-1;
 	int *C = zsx_new(int, k), *B = zsx_new(int, k), *RA, *b, skip;
 	int i, j, m, p, q, c0, c1, name, primary = 0;
 	if(!C || !B) { zsx_del(C); zsx_del(B); return -2; }
@@ -451,11 +776,11 @@ static int zsx_sais_byte(const byte *T, int *SA, int fs, int n, int k, int bwt) 
 
 	//names that are not all different are sorted by the same means
 	if(name < m) {
-		int room = n+fs-m*2;
+		int room = n-m*2;
 		RA = SA+m+room;
 		for(i=m+(n>>1)-1,j=m-1;i>=m;i--)
 			if(SA[i]) RA[j--] = SA[i]-1;
-		if(zsx_sais_int(RA, SA, room, m, name, 0) < 0) { zsx_del(C); zsx_del(B); return -2; }
+		if(!zsx_ties(RA, SA, m, name) && zsx_sais_int(RA, SA, room, m, name, 0) < 0) { zsx_del(C); zsx_del(B); return -2; }
 		i = n-1; j = m-1; c0 = T[n-1];
 		do c1 = c0; while(--i >= 0 && (c0 = T[i]) >= c1);
 		while(i >= 0) {
@@ -486,47 +811,30 @@ static int zsx_sais_byte(const byte *T, int *SA, int fs, int n, int k, int bwt) 
 	zsx_bucket(C, B, k, 0);
 	j = n-1; b = SA + B[c1 = T[j]];
 	*b++ = j>0 && T[j-1] < c1 ? ~j : j;
-	if(bwt) {
-		for(i=0;i<n;i++) {
-			if(i < n-zsx_ahead) zsx_fetch(T+SA[i+zsx_ahead]);
-			if((j = SA[i]) > 0) {
-				j--;
-				SA[i] = ~(c0 = T[j]);
-				if(c0 != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
-				*b++ = j>0 && T[j-1] < c1 ? ~j : j;
-			} else if(j) SA[i] = ~j;
-		}
-		zsx_bucket(C, B, k, 1);
-		for(i=n-1,b=SA+B[c1=0];i>=0;i--) {
-			if(i >= zsx_ahead) zsx_fetch(T+SA[i-zsx_ahead]);
-			if((j = SA[i]) > 0) {
-				j--;
-				SA[i] = c0 = T[j];
-				if(c0 != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
-				if(j>0 && (c0 = T[j-1]) > c1) *--b = ~c0;
-				else *--b = j;
-			} else if(j) SA[i] = ~j;
-			else primary = i;
-		}
-	} else {
-		for(i=0;i<n;i++) {
-			if(i < n-zsx_ahead) zsx_fetch(T+SA[i+zsx_ahead]);
-			j = SA[i]; SA[i] = ~j;
-			if(j > 0) {
-				j--;
-				if((c0 = T[j]) != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
-				*b++ = j>0 && T[j-1] < c1 ? ~j : j;
-			}
-		}
-		zsx_bucket(C, B, k, 1);
-		for(i=n-1,b=SA+B[c1=0];i>=0;i--) {
-			if(i >= zsx_ahead) zsx_fetch(T+SA[i-zsx_ahead]);
-			if((j = SA[i]) > 0) {
-				j--;
-				if((c0 = T[j]) != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
-				*--b = j==0 || T[j-1] > c1 ? ~j : j;
-			} else SA[i] = ~j;
-		}
+	for(i=0;i<n;i++) {
+		if(i < n-zsx_ahead) zsx_fetch(T+SA[i+zsx_ahead]);
+		if((j = SA[i]) > 0) {
+			if(!(j&mask)) rows[j>>step] = i;
+			j--;
+			SA[i] = ~(c0 = T[j]);
+			if(c0 != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
+			*b++ = j>0 && T[j-1] < c1 ? ~j : j;
+		} else if(j) SA[i] = ~j;
+	}
+	zsx_bucket(C, B, k, 1);
+	for(i=n-1,b=SA+B[c1=0];i>=0;i--) {
+		if(i >= zsx_ahead) zsx_fetch(T+SA[i-zsx_ahead]);
+		if((j = SA[i]) > 0) {
+			if(!(j&mask)) rows[j>>step] = i;
+			j--;
+			SA[i] = c0 = T[j];
+			if(c0 != c1) { B[c1] = b-SA; b = SA + B[c1 = c0]; }
+			if(j>0 && (c0 = T[j-1]) > c1) {
+				*--b = ~c0;
+				if(!(j&mask)) rows[j>>step] = b-SA;
+			} else *--b = j;
+		} else if(j) SA[i] = ~j;
+		else primary = i;
 	}
 	zsx_del(C); zsx_del(B);
 	return primary;
@@ -667,8 +975,8 @@ static int zsx_run_all(zsx_run_t *m, byte *data, int n, byte *rank, byte *list) 
 }
 
 // .::/ zsx_side /::.
-// A stretch of the sorted line, coded or read on its own so that two of them can
-// be worked on at once.
+// A stretch of the sorted line, coded or read on its own so that several of them
+// can be worked on at once.
 // stream : byte used-1, byte list[used], the coded runs
 
 typedef struct {
@@ -742,108 +1050,202 @@ static DWORD WINAPI zsx_side_read(LPVOID arg) {
 	return 0;
 }
 
-//works on two sides at once, or on one after the other if there is no thread
-static void zsx_side_both(LPTHREAD_START_ROUTINE work, zsx_side_t *side, int sides) {
-	HANDLE t = sides>1 ? CreateThread(NULL, 0, work, side+1, 0, NULL) : 0;
-	work(side);
-	if(t) {
-		WaitForSingleObject(t, INFINITE);
-		CloseHandle(t);
-	} else if(sides > 1) work(side+1);
-}
-
 // .::/ zsx_sorted /::.
 // Compress a byte buffer by sorting it : bytes that come before the same text end
 // up side by side, and what is left to code is mostly runs.
 // .......................
 // byte * data, int n	: the data to compress, 1 to zsx_sorted_max bytes
-// byte * out 			: room for the length and an eighth more, plus 2Kb
+// byte * out 			: room for the length and an eighth more, plus 16Kb
 // .......................
 // returns the number of bytes written, -1 if out of memory
-// stream : int32 primary index, then the sorted line as one zsx_side, or as
-//          int32 size of the first half and two of them from zsx_sorted_two on
+// stream : int32 primary index, int32 rows, int32 size of every side but the
+//          last, then the sorted line as that many zsx_side
+// The rows are where the way back may start from besides the end of the data :
+// one every zsx_row_step bytes. Under zsx_sorted_two there is one side, no row.
 
-//the way back packs a position and a byte together on 32 bits
-#define zsx_sorted_max 0xFFFFFF
+#define zsx_sorted_max zsx_buffer
 #define zsx_sorted_two 0x100000
+#define zsx_sides_max 8
+#define zsx_rows_max 32
+
+//how many sides the sorted line is cut in
+static int zsx_sides(int n) {
+	int sides = n/0x600000;
+	if(n < zsx_sorted_two) return 1;
+	return sides<2 ? 2 : sides>zsx_sides_max ? zsx_sides_max : sides;
+}
+//a row is kept each 1<<this bytes
+static int zsx_row_step(int n) {
+	int step = 0;
+	if(n < zsx_sorted_two) return 30;
+	while((n>>step) >= zsx_rows_max) step++;
+	return step;
+}
+
+static void zsx_side_write_job(void *arg, int job) { zsx_side_write((zsx_side_t*)arg+job); }
+static void zsx_side_read_job(void *arg, int job) { zsx_side_read((zsx_side_t*)arg+job); }
 
 int zsx_sorted(const byte *data, int n, byte *out) {
-	int res = -1;
+	int res = -1, rows[zsx_rows_max+1], step = zsx_row_step(n), sides = zsx_sides(n);
 	int *sa = zsx_new(int, n+1);
-	byte *line = zsx_new(byte, n+1), *more = 0;
-	int primary = sa && line ? zsx_sais_byte(data, sa, 0, n, zsx_byte, 1) : -1;
+	byte *line = zsx_new(byte, n+1);
+	zsx_side_t side[zsx_sides_max];
+	memset(side, 0, sizeof(side));
+	memset(rows, 0, sizeof(rows));
+	int primary = sa && line ? zsx_sais_byte(data, sa, n, rows, step) : -1;
 	if(primary >= 0)
 	{
 		//the end of the data sorts first, and what comes before it is its last byte
 		line[0] = data[n-1];
 		for(int i=0;i<primary;i++) line[i+1] = (byte)sa[i];
 		for(int i=primary+1;i<n;i++) line[i] = (byte)sa[i];
-		primary++;
 		zsx_del(sa); sa = 0;
 
-		zsx_put32(out, (uint32_t)primary);
-		if(n < zsx_sorted_two) {
-			zsx_side_t side = {line, out+4, n, 0};
-			zsx_side_write(&side);
-			if(side.len >= 0) res = 4+side.len;
-		} else {
-			int half = n/2;
-			more = zsx_new(byte, n-half+(n-half)/8+0x400);
-			zsx_side_t side[2] = {{line, out+8, half, 0}, {line+half, more, n-half, 0}};
-			if(more) zsx_side_both(zsx_side_write, side, 2);
-			if(more && side[0].len >= 0 && side[1].len >= 0) {
-				zsx_put32(out+4, (uint32_t)side[0].len);
-				memcpy(out+8+side[0].len, more, side[1].len);
-				res = 8+side[0].len+side[1].len;
-			}
+		int at = 0, ok = 1;
+		zsx_put32(out, (uint32_t)primary+1); at += 4;
+		for(int i=1;i<=(n-1)>>step;i++) zsx_put32(out+at, (uint32_t)rows[i]+1), at += 4;
+		for(int s=0;s<sides;s++) {
+			int from = (int)((int64_t)n*s/sides);
+			side[s].line = line+from;
+			side[s].n = (int)((int64_t)n*(s+1)/sides)-from;
+			side[s].data = zsx_new(byte, (size_t)side[s].n+side[s].n/8+0x400);
+			if(!side[s].data) ok = 0;
 		}
+		if(ok) zsx_crew(zsx_side_write_job, side, sides);
+		for(int s=0;s<sides;s++) if(side[s].len < 0) ok = 0;
+		if(ok) {
+			for(int s=0;s<sides-1;s++) zsx_put32(out+at, (uint32_t)side[s].len), at += 4;
+			for(int s=0;s<sides;s++) memcpy(out+at, side[s].data, side[s].len), at += side[s].len;
+			res = at;
+		}
+		for(int s=0;s<sides;s++) zsx_del(side[s].data);
 	}
-	zsx_del(sa); zsx_del(line); zsx_del(more);
+	zsx_del(sa); zsx_del(line);
 	return res;
 }
 
 // .::/ zsx_sorted_read /::.
-// The way back from zsx_sorted. Returns result, 0 if failed. Whole is for what
-// older versions wrote, always as one side
+// The way back from zsx_sorted. Returns result, 0 if failed. Kind says who wrote
+// the stream : zsx_mark, or an older version that kept no rows and made two
+// sides at most.
+// From a row we read a byte and learn the row of the one before it. Each step
+// waits on memory, so several stretches are followed at once by every thread.
 
-byte *zsx_sorted_read(byte *stream, byte *result, int len, int stream_len, int whole) {
+#define zsx_lanes 4
+
+typedef struct {
+	const uint32_t *next;
+	byte *result;
+	int len, step, last;			//last is the number of the last stretch
+	uint32_t row[zsx_rows_max+1];	//where each stretch ends, the way back starts there
+	uint32_t base[zsx_byte];
+	uint32_t *high[zsx_byte];		//rows where a rank outgrows its 24 bits
+	int highs[zsx_byte], big;
+	volatile LONG failed;
+	uint32_t goal[zsx_rows_max+1];
+} zsx_back_t;
+
+//one stretch alone, minding the bytes met more than 1<<24 times
+static void zsx_back_one(zsx_back_t *b, int k) {
+	const uint32_t *next = b->next, *base = b->base;
+	byte *result = b->result;
+	int from = k<<b->step, i = k==b->last ? b->len : (k+1)<<b->step;
+	uint32_t row = b->row[k];
+	while(i-- > from) {
+		uint32_t x = next[row];
+		int c = x&0xFF, h = 0;
+		result[i] = (byte)c;
+		if(b->big) while(h < b->highs[c] && row >= b->high[c][h]) h++;
+		row = base[c]+(x>>8)+((uint32_t)h<<24);
+	}
+	if(row != b->goal[k]) b->failed = 1;
+}
+
+static void zsx_back_job(void *arg, int job) {
+	zsx_back_t *b = arg;
+	const uint32_t *next = b->next, *base = b->base;
+	int k = job*zsx_lanes, end = k+zsx_lanes;
+	if(end > b->last || b->big) {
+		for(;k<end && k<=b->last;k++) zsx_back_one(b, k);
+		return;
+	}
+	int size = 1<<b->step;
+	byte *r0 = b->result+((size_t)k<<b->step), *r1 = r0+size, *r2 = r1+size, *r3 = r2+size;
+	uint32_t a0 = b->row[k], a1 = b->row[k+1], a2 = b->row[k+2], a3 = b->row[k+3];
+	for(int i=size-1;i>=0;i--) {
+		uint32_t x0 = next[a0], x1 = next[a1], x2 = next[a2], x3 = next[a3];
+		r0[i] = (byte)x0; r1[i] = (byte)x1; r2[i] = (byte)x2; r3[i] = (byte)x3;
+		a0 = base[x0&0xFF]+(x0>>8); zsx_fetch(next+a0);
+		a1 = base[x1&0xFF]+(x1>>8); zsx_fetch(next+a1);
+		a2 = base[x2&0xFF]+(x2>>8); zsx_fetch(next+a2);
+		a3 = base[x3&0xFF]+(x3>>8); zsx_fetch(next+a3);
+	}
+	if(a0 != b->goal[k] || a1 != b->goal[k+1] || a2 != b->goal[k+2] || a3 != b->goal[k+3])
+		b->failed = 1;
+}
+
+byte *zsx_sorted_read(byte *stream, byte *result, int len, int stream_len, uint32_t kind) {
 	if(len < 1 || len > zsx_sorted_max || stream_len < 9) return 0;
-	int primary = (int)zsx_get32(stream), sides = whole || len < zsx_sorted_two ? 1 : 2;
+	int sides = kind == zsx_mark ? zsx_sides(len)
+		: kind == zsx_mark_old || len < zsx_sorted_two ? 1 : 2;
+	int step = kind == zsx_mark ? zsx_row_step(len) : 30, last = (len-1)>>step;
+	int primary = (int)zsx_get32(stream), at = 4, ok = 0;
 	if(primary < 1 || primary > len) return 0;
+	if(stream_len < 4*(last+sides)) return 0;
 
-	int ok = 0;
+	zsx_side_t side[zsx_sides_max];
+	zsx_back_t *b = zsx_new(zsx_back_t, 1);
 	byte *line = zsx_new(byte, len+1);
 	uint32_t *next = zsx_new(uint32_t, len+1);
-	zsx_side_t side[2] = {{line, stream+4, len, stream_len-4}, {0, 0, 0, 0}};
-	if(sides == 2) {
-		uint32_t first = zsx_get32(stream+4);
-		if(first > (uint32_t)(stream_len-8)) goto done;
-		side[0].data = stream+8; side[0].n = len/2; side[0].len = (int)first;
-		side[1].line = line+len/2; side[1].data = stream+8+first;
-		side[1].n = len-len/2; side[1].len = stream_len-8-(int)first;
+	if(!b || !line || !next) goto done;
+	b->next = next; b->result = result; b->len = len; b->step = step; b->last = last;
+	//a stretch starts back from the row the one after it has to end on
+	b->goal[0] = primary;
+	for(int i=1;i<=last;i++) {
+		b->goal[i] = b->row[i-1] = zsx_get32(stream+at); at += 4;
+		if(b->goal[i] < 1 || b->goal[i] > (uint32_t)len) goto done;
 	}
-	if(!line || !next) goto done;
-	zsx_side_both(zsx_side_read, side, sides);
-	if(side[0].len >= 0 && side[1].len >= 0)
-	{
-		uint32_t at[zsx_byte], sum = 1;
-		memset(at, 0, sizeof(at));
-		for(int i=0;i<len;i++) at[line[i]]++;
-		for(int i=0;i<zsx_byte;i++) { uint32_t c = at[i]; at[i] = sum; sum += c; }
-		byte *p = line;
-		for(int i=0;i<=len;i++)
-			if(i != primary) { int c = *p++; next[i] = (at[c]++<<8) | c; }
-		uint32_t row = 0;
-		for(int i=len-1;i>=0;i--) {
-			uint32_t x = next[row];
-			result[i] = (byte)x;
-			row = x>>8;
+	b->row[last] = 0;
+
+	int left = stream_len-at-4*(sides-1);
+	byte *from = stream+at+4*(sides-1);
+	for(int s=0;s<sides;s++) {
+		int start = (int)((int64_t)len*s/sides);
+		uint32_t size = s<sides-1 ? zsx_get32(stream+at+4*s) : (uint32_t)left;
+		if(size > (uint32_t)left) goto done;
+		side[s].line = line+start;
+		side[s].n = (int)((int64_t)len*(s+1)/sides)-start;
+		side[s].data = from; side[s].len = (int)size;
+		from += size; left -= (int)size;
+	}
+	zsx_crew(zsx_side_read_job, side, sides);
+	for(int s=0;s<sides;s++) if(side[s].len < 0) goto done;
+
+	uint32_t count[zsx_byte], sum = 1;
+	memset(count, 0, sizeof(count));
+	for(int i=0;i<len;i++) count[line[i]]++;
+	for(int i=0;i<zsx_byte;i++) {
+		b->base[i] = sum; sum += count[i];
+		if(count[i] > 1u<<24) {
+			b->big = 1;
+			b->high[i] = zsx_new(uint32_t, count[i]>>24);
+			if(!b->high[i]) goto done;
 		}
-		//a healthy stream comes back exactly to the row it left out
-		ok = row == (uint32_t)primary;
+		count[i] = 0;
 	}
+	byte *p = line;
+	for(int i=0;i<=len;i++)
+		if(i != primary) {
+			int c = *p++;
+			uint32_t r = count[c]++;
+			next[i] = r<<8 | c;
+			if(r && !(r&0xFFFFFF)) b->high[c][b->highs[c]++] = i;
+		}
+	zsx_crew(zsx_back_job, b, last/zsx_lanes+1);
+	ok = !b->failed;
 done:
-	zsx_del(line); zsx_del(next);
+	if(b) for(int i=0;i<zsx_byte;i++) zsx_del(b->high[i]);
+	zsx_del(line); zsx_del(next); zsx_del(b);
 	return ok ? result : 0;
 }
 
@@ -929,93 +1331,239 @@ static int zsx_word_code(byte *out, int code) {
 	return 3;
 }
 
+// .::/ zsx_kin /::.
+// Words that follow the same things are kin : "is" and "was", or the names of
+// the months. The sort puts texts that start alike side by side, so if kin have
+// neighbouring codes, what comes before one tells what comes before the others.
+// The words with a code of two bytes are gathered around as many centres as
+// there are first bytes, then each group is laid out as a chain of neighbours.
+// Only the coder does this, the order travels as the order of the dictionary.
+// .................................
+
+#define zsx_kin_words (zsx_w_two*128)
+//what may stand in front of a word : a byte, then past a space, a code or a byte
+#define zsx_kin_dims 384
+#ifndef zsx_kin_rounds
+#define zsx_kin_rounds 5
+#endif
+//how much of the text is looked at, in how many places
+#ifndef zsx_kin_look
+#define zsx_kin_look 0x1000000
+#endif
+#define zsx_kin_places 64
+//a text shorter than this says too little about its words
+#ifndef zsx_kin_least
+#define zsx_kin_least 0x200000
+#endif
+
+typedef struct {
+	float *word, *centre;
+	int group[zsx_kin_words], order[zsx_kin_words];
+	int from[zsx_w_two+1];
+} zsx_kin_t;
+
+//skips one item of coded text, whatever it is
+static const byte *zsx_w_skip(const byte *s, const byte *end) {
+	int c = *s++;
+	if(c >= 0x80) return s + (c >= 0x80+zsx_w_one) + (c >= 0x80+zsx_w_one+zsx_w_two);
+	if(c == zsx_w_raw && s<end && *s++ >= 0x80) while(s<end && *s >= 0x80) s++;
+	return s;
+}
+//moves on to where an item starts for sure : after a plain byte
+static const byte *zsx_w_sync(const byte *s, const byte *end) {
+	while(s<end && (*s >= 0x80 || *s <= zsx_w_raw)) s++;
+	return s<end ? s+1 : end;
+}
+
+static float zsx_kin_dot(const float *a, const float *b) {
+	float s = 0;
+	for(int i=0;i<zsx_kin_dims;i+=4) s += a[i]*b[i]+a[i+1]*b[i+1]+a[i+2]*b[i+2]+a[i+3]*b[i+3];
+	return s;
+}
+static void zsx_kin_unit(float *a) {
+	float s = zsx_kin_dot(a, a);
+	if(s > 0) s = 1/sqrt(s);
+	for(int i=0;i<zsx_kin_dims;i++) a[i] *= s;
+}
+
+static void zsx_kin_near(void *arg, int job) {
+	zsx_kin_t *k = arg;
+	for(int i=job*128;i<job*128+128;i++) {
+		float best = -1;
+		for(int j=0;j<zsx_w_two;j++) {
+			float s = zsx_kin_dot(k->word+i*zsx_kin_dims, k->centre+j*zsx_kin_dims);
+			if(s > best) best = s, k->group[i] = j;
+		}
+	}
+}
+
+//from the first word of a group, always go to the nearest one left
+static void zsx_kin_chain(void *arg, int job) {
+	zsx_kin_t *k = arg;
+	int *o = k->order+k->from[job], n = k->from[job+1]-k->from[job];
+	for(int i=1;i<n;i++) {
+		int pick = i, t;
+		float best = -1;
+		for(int j=i;j<n;j++) {
+			float s = zsx_kin_dot(k->word+o[i-1]*zsx_kin_dims, k->word+o[j]*zsx_kin_dims);
+			if(s > best) best = s, pick = j;
+		}
+		t = o[i]; o[i] = o[pick]; o[pick] = t;
+	}
+}
+
+//fills order with the words of two bytes as they should be, 0 if out of memory
+static int zsx_kin(const byte *text, int len, int *order) {
+	zsx_kin_t *k = zsx_new(zsx_kin_t, 1);
+	int ok = 0, chain[zsx_w_two], used[zsx_w_two];
+	if(!k) return 0;
+	k->word = zsx_new(float, zsx_kin_words*zsx_kin_dims);
+	k->centre = zsx_new(float, zsx_w_two*zsx_kin_dims);
+	if(!k->word || !k->centre) goto done;
+
+	//count what stands in front of each word
+	int look = len < zsx_kin_look ? len : zsx_kin_look;
+	for(int p=0;p<zsx_kin_places;p++) {
+		const byte *s = text+(int64_t)len*p/zsx_kin_places, *end = s+look/zsx_kin_places;
+		int a = '\n', b = '\n';
+		s = zsx_w_sync(s, end);
+		while(s+3 < end) {
+			int c = *s;
+			if(c >= 0x80+zsx_w_one && c < 0x80+zsx_w_one+zsx_w_two) {
+				int id = ((c-0x80-zsx_w_one)<<7)+(s[1]&127);
+				int d = a != ' ' ? (a<0x80 ? a : 0) : b<0x80 ? 256+b : b;
+				k->word[id*zsx_kin_dims+d] += 1;
+			}
+			//capitals are looked through
+			if(c != zsx_w_cap && c != zsx_w_up) b = a, a = c;
+			s = zsx_w_skip(s, end);
+		}
+	}
+	for(int i=0;i<zsx_kin_words;i++) {
+		float *w = k->word+i*zsx_kin_dims;
+		for(int j=0;j<zsx_kin_dims;j++) if(w[j] > 1) w[j] = sqrt(w[j]);
+		zsx_kin_unit(w);
+	}
+
+	for(int j=0;j<zsx_w_two;j++)
+		memcpy(k->centre+j*zsx_kin_dims, k->word+(j*128+64)*zsx_kin_dims, zsx_kin_dims*sizeof(float));
+	for(int r=0;r<zsx_kin_rounds;r++) {
+		zsx_crew(zsx_kin_near, k, zsx_w_two);
+		memset(k->centre, 0, zsx_w_two*zsx_kin_dims*sizeof(float));
+		for(int i=0;i<zsx_kin_words;i++) {
+			float *w = k->word+i*zsx_kin_dims, *c = k->centre+k->group[i]*zsx_kin_dims;
+			for(int j=0;j<zsx_kin_dims;j++) c[j] += w[j];
+		}
+		for(int j=0;j<zsx_w_two;j++) zsx_kin_unit(k->centre+j*zsx_kin_dims);
+	}
+
+	//the groups follow each other the same way
+	memset(used, 0, sizeof(used));
+	for(int i=0,g=0,n=0;i<zsx_w_two;i++) {
+		float best = -1;
+		used[g] = 1; chain[i] = g;
+		k->from[i] = n;
+		for(int j=0;j<zsx_kin_words;j++) if(k->group[j] == g) k->order[n++] = j;
+		k->from[i+1] = n;
+		for(int j=0;j<zsx_w_two;j++) if(!used[j]) {
+			float s = zsx_kin_dot(k->centre+chain[i]*zsx_kin_dims, k->centre+j*zsx_kin_dims);
+			if(s > best) best = s, g = j;
+		}
+	}
+	zsx_crew(zsx_kin_chain, k, zsx_w_two);
+	memcpy(order, k->order, sizeof(k->order));
+	ok = 1;
+done:
+	zsx_del(k->word); zsx_del(k->centre); zsx_del(k);
+	return ok;
+}
+
 // .::/ zsx_words_write /::.
 // Returns the text once its words are coded, 0 if it is not worth it or if
 // memory ran out. The dictionary comes first :
 //   int32 words, then for each a shared length + 32 and the letters that differ
-byte *zsx_words_write(const byte *data, int len) {
-	const byte *end = data+len;
-	int seen[zsx_byte], letters = 0, high = 0, kind;
-	memset(seen, 0, sizeof(seen));
-	for(const byte *s=data;s<end;s++) seen[*s]++;
-	for(int i=0;i<zsx_byte;i++) {
-		if(zsx_lower(i) || zsx_upper(i)) letters += seen[i];
-		if(i >= 0x80 || i <= zsx_w_raw) high += seen[i];
-	}
-	//this only pays on text
-	if(len < 0x100 || letters < len/2 || high > len/8) return 0;
+// The text is cut in pieces, each thread learns the words of its own, then they
+// agree on one dictionary and each codes its piece.
 
-	//first pass, learn the words. Each one met is noted, so that the second
-	//pass does not have to look it up again
-	int room = len/32+0x100, bits = 1, count = 0, notes = 0;
+#define zsx_pieces_max 8
+
+typedef struct {
+	const byte *from, *end;
+	zsx_word_t *item;
+	int *note;				//every word met, so it is only looked up once
+	int count, len;
+	byte *out;
+} zsx_piece_t;
+
+typedef struct {
+	zsx_piece_t piece[zsx_pieces_max];
+	int newer[zsx_kin_words];	//the code each word of two bytes ends up with
+	volatile LONG failed;
+} zsx_text_t;
+
+static uint32_t zsx_word_hash(const byte *s, int n) {
+	uint32_t h = n;
+	for(int i=0;i<n;i++) h = (h+(s[i]|32))*0x2F0B4C47u;
+	return h^(h>>15);
+}
+
+//finds a word or makes room for it, -1 if there is none left
+static int zsx_word_find(zsx_word_t *item, int *slot, int mask, int *count, int room, const byte *s, int n) {
+	int id;
+	uint32_t h = zsx_word_hash(s, n);
+	for(h&=mask; (id = slot[h]-1) >= 0; h=(h+1)&mask) {
+		zsx_word_t *x = item+id;
+		if(x->len != n) continue;
+		const byte *a = x->at;
+		int i = 0;
+		while(i<n && !((a[i]^s[i])&~32)) i++;
+		if(i == n) return id;
+	}
+	if(*count >= room) return -1;
+	id = (*count)++;
+	item[id].at = s; item[id].len = n;
+	slot[h] = id+1;
+	return id;
+}
+
+static void zsx_words_learn(void *arg, int job) {
+	zsx_text_t *t = arg;
+	zsx_piece_t *p = t->piece+job;
+	const byte *end = p->end;
+	int len = end-p->from, room = len/32+0x100, bits = 1, notes = 0, kind;
 	while((1<<bits) < room*2) bits++;
-	int mask = (1<<bits)-1;
-	zsx_word_t *item = zsx_new(zsx_word_t, room), **order = zsx_new(zsx_word_t*, room);
-	int *slot = zsx_new(int, (size_t)mask+1), *note = zsx_new(int, len/2+1);
-	byte *out = 0;
-	if(!item || !order || !slot || !note) goto done;
-	for(const byte *s=data;s<end;) {
+	int mask = (1<<bits)-1, *slot = zsx_new(int, (size_t)mask+1);
+	p->item = zsx_new(zsx_word_t, room);
+	p->note = zsx_new(int, len/2+1);
+	if(!p->item || !p->note || !slot) { t->failed = 1; zsx_del(slot); return; }
+	for(const byte *s=p->from;s<end;) {
 		if((byte)((*s|32)-'a') > 25) { s++; continue; }
-		int n = zsx_word_at(s, end, &kind);
+		int n = zsx_word_at(s, end, &kind), id = -1;
 		if(n < 2) { s += n; continue; }
-		int id = -1;
 		if(n <= zsx_w_len) {
-			uint32_t h = n;
-			for(int i=0;i<n;i++) h = (h+(s[i]|32))*0x2F0B4C47u;
-			h ^= h>>15;
-			for(h&=mask; (id = slot[h]-1) >= 0; h=(h+1)&mask) {
-				zsx_word_t *x = item+id;
-				if(x->len != n) continue;
-				const byte *a = x->at;
-				int i = 0;
-				while(i<n && !((a[i]^s[i])&~32)) i++;
-				if(i == n) break;
-			}
-			if(id < 0 && count < room) {
-				id = count++;
-				item[id].at = s; item[id].len = n;
-				slot[h] = count;
-			}
-			if(id >= 0) item[id].count++;
+			id = zsx_word_find(p->item, slot, mask, &p->count, room, s, n);
+			if(id >= 0) p->item[id].count++;
 		}
-		note[notes++] = id;
+		p->note[notes++] = id;
 		s += n;
 	}
+	zsx_del(slot);
+}
 
-	//the best words get the shortest codes, each size is then sorted by name
-	int kept = 0, n = 0, edge = zsx_w_one+zsx_w_two*128;
-	for(int i=0;i<count;i++) {
-		item[i].code = -1;
-		if(item[i].count >= zsx_w_least) order[kept++] = item+i;
-	}
-	qsort(order, kept, sizeof(*order), zsx_by_count);
-	for(int i=0;i<kept && n<zsx_w_max;i++)
-		if(order[i]->len > (n<zsx_w_one ? 1 : n<edge ? 2 : 3)) order[n++] = order[i];
-	kept = n;
-	int one = kept<zsx_w_one ? kept : zsx_w_one, two = kept<edge ? kept : edge;
-	qsort(order, one, sizeof(*order), zsx_by_name);
-	qsort(order+one, two-one, sizeof(*order), zsx_by_name);
-	qsort(order+two, kept-two, sizeof(*order), zsx_by_name);
-
-	//twice the data is the worst there is : every byte behind a zsx_w_raw
-	out = zsx_new(byte, (size_t)len*2+(size_t)kept*(zsx_w_len+1)+16);
-	if(!out) goto done;
-	byte *o = out;
-	zsx_put32(o, kept); o += 4;
-	for(int i=0;i<kept;i++) {
-		zsx_word_t *w = order[i], *last = i ? order[i-1] : 0;
-		int same = 0;
-		w->code = i;
-		if(last) while(same<w->len && same<last->len && (w->at[same]|32)==(last->at[same]|32)) same++;
-		*o++ = 32+same;
-		for(int j=same;j<w->len;j++) *o++ = w->at[j]|32;
-	}
-	*o++ = '\n';
-
-	int raw = 0;		//the last byte written belongs to a run over 0x7F
-	const int *next = note;
-	for(const byte *s=data;s<end;) {
+static void zsx_words_code(void *arg, int job) {
+	zsx_text_t *t = arg;
+	zsx_piece_t *p = t->piece+job;
+	const byte *end = p->end;
+	const int *next = p->note;
+	size_t len = end-p->from, room = len+len/2;
+	int raw = 0, kind;	//raw : the last byte written belongs to a run over 0x7F
+	p->out = zsx_new(byte, room+0x100);
+	if(!p->out) { t->failed = 1; return; }
+	byte *o = p->out, *full = o+room;
+	for(const byte *s=p->from;s<end;) {
 		int c = *s;
+		//a text that grows so much is not one
+		if(o > full) { t->failed = 1; return; }
 		if((byte)((c|32)-'a') > 25) {
 			if(c >= 0x80) {
 				if(!raw) *o++ = zsx_w_raw;
@@ -1031,11 +1579,12 @@ byte *zsx_words_write(const byte *data, int len) {
 		int size = zsx_word_at(s, end, &kind), code = -1;
 		if(size > 1) {
 			int id = *next++;
-			if(id >= 0) code = item[id].code;
+			if(id >= 0) code = p->item[id].code;
 		}
 		//a code would be taken for more of the run in front of it
 		if(raw && !kind) code = -1;
 		raw = 0;
+		if(o+size > full) { t->failed = 1; return; }
 		if(kind == 2 && code < 0 && s+size<end && zsx_lower(s[size])) {
 			//the capitals would not know where to stop
 			while(size--) *o++ = *s++;
@@ -1045,10 +1594,133 @@ byte *zsx_words_write(const byte *data, int len) {
 		if(code >= 0) { o += zsx_word_code(o, code); s += size; }
 		else while(size--) *o++ = *s++|32;
 	}
-	if(o-out < len) zsx_len(out) = o-out;
-	else { zsx_del(out); out = 0; }
+	p->len = o-p->out;
+}
+
+//gives the words of two bytes their new codes, in place
+static void zsx_words_swap(void *arg, int job) {
+	zsx_text_t *t = arg;
+	zsx_piece_t *p = t->piece+job;
+	byte *s = p->out, *end = s+p->len;
+	while(s < end) {
+		int c = *s;
+		if(c >= 0x80+zsx_w_one && c < 0x80+zsx_w_one+zsx_w_two)
+			zsx_word_code(s, zsx_w_one+t->newer[((c-0x80-zsx_w_one)<<7)+(s[1]&127)]);
+		s = (byte*)zsx_w_skip(s, end);
+	}
+}
+
+byte *zsx_words_write(const byte *data, int len) {
+	const byte *end = data+len;
+	int seen[zsx_byte], letters = 0, high = 0;
+	memset(seen, 0, sizeof(seen));
+	for(const byte *s=data;s<end;s++) seen[*s]++;
+	for(int i=0;i<zsx_byte;i++) {
+		if(zsx_lower(i) || zsx_upper(i)) letters += seen[i];
+		if(i >= 0x80 || i <= zsx_w_raw) high += seen[i];
+	}
+	//this only pays on text
+	if(len < 0x100 || letters < len/2 || high > len/8) return 0;
+
+	byte *out = 0, *dict = 0;
+	zsx_word_t *item = 0, **order = 0;
+	int *slot = 0;
+	zsx_text_t *t = zsx_new(zsx_text_t, 1);
+	if(!t) return 0;
+	//a piece ends after a plain byte that is no letter : nothing goes across
+	int pieces = len/0x200000+1;
+	if(pieces > zsx_pieces_max) pieces = zsx_pieces_max;
+	const byte *s = data;
+	for(int i=0;i<pieces;i++) {
+		const byte *e = data+(int64_t)len*(i+1)/pieces;
+		if(e < s) e = s;
+		while(e<end && (e == data || e[-1] >= 0x80 || (byte)((e[-1]|32)-'a') <= 25)) e++;
+		t->piece[i].from = s; t->piece[i].end = e;
+		s = e;
+	}
+	zsx_crew(zsx_words_learn, t, pieces);
+	if(t->failed) goto done;
+
+	//one dictionary out of all of them
+	int room = 1, bits = 1, count = 0;
+	for(int i=0;i<pieces;i++) room += t->piece[i].count;
+	while((1<<bits) < room*2) bits++;
+	item = zsx_new(zsx_word_t, room); order = zsx_new(zsx_word_t*, room);
+	slot = zsx_new(int, (size_t)1<<bits);
+	if(!item || !order || !slot) goto done;
+	for(int i=0;i<pieces;i++)
+		for(int j=0;j<t->piece[i].count;j++) {
+			zsx_word_t *w = t->piece[i].item+j;
+			int id = zsx_word_find(item, slot, (1<<bits)-1, &count, room, w->at, w->len);
+			item[id].count += w->count;
+			w->code = id;
+		}
+
+	//the best words get the shortest codes, each size is then sorted by name
+	int kept = 0, n = 0, edge = zsx_w_one+zsx_w_two*128;
+	for(int i=0;i<count;i++) {
+		item[i].code = -1;
+		if(item[i].count >= zsx_w_least) order[kept++] = item+i;
+	}
+	qsort(order, kept, sizeof(*order), zsx_by_count);
+	for(int i=0;i<kept && n<zsx_w_max;i++)
+		if(order[i]->len > (n<zsx_w_one ? 1 : n<edge ? 2 : 3)) order[n++] = order[i];
+	kept = n;
+	int one = kept<zsx_w_one ? kept : zsx_w_one, two = kept<edge ? kept : edge;
+	qsort(order, one, sizeof(*order), zsx_by_name);
+	qsort(order+one, two-one, sizeof(*order), zsx_by_name);
+	qsort(order+two, kept-two, sizeof(*order), zsx_by_name);
+	for(int i=0;i<kept;i++) order[i]->code = i;
+	for(int i=0;i<pieces;i++)
+		for(int j=0;j<t->piece[i].count;j++)
+			t->piece[i].item[j].code = item[t->piece[i].item[j].code].code;
+	zsx_crew(zsx_words_code, t, pieces);
+	if(t->failed) goto done;
+
+	size_t total = 0;
+	for(int i=0;i<pieces;i++) total += t->piece[i].len;
+	dict = zsx_new(byte, (size_t)kept*(zsx_w_len+1)+16);
+	if(!dict) goto done;
+	if(total >= zsx_kin_least && kept >= edge) {
+		//the pieces are only brought together at the end, one is enough to look at
+		int *old = zsx_new(int, zsx_kin_words);
+		zsx_word_t **was = zsx_new(zsx_word_t*, zsx_kin_words);
+		zsx_piece_t *p = t->piece+pieces/2;
+		if(old && was && zsx_kin(p->out, p->len, old)) {
+			memcpy(was, order+zsx_w_one, zsx_kin_words*sizeof(*was));
+			for(int i=0;i<zsx_kin_words;i++) {
+				order[zsx_w_one+i] = was[old[i]];
+				t->newer[old[i]] = i;
+			}
+			zsx_crew(zsx_words_swap, t, pieces);
+		}
+		zsx_del(old); zsx_del(was);
+	}
+
+	byte *o = dict;
+	zsx_put32(o, kept); o += 4;
+	for(int i=0;i<kept;i++) {
+		zsx_word_t *w = order[i], *last = i ? order[i-1] : 0;
+		int same = 0;
+		if(last) while(same<w->len && same<last->len && (w->at[same]|32)==(last->at[same]|32)) same++;
+		*o++ = 32+same;
+		for(int j=same;j<w->len;j++) *o++ = w->at[j]|32;
+	}
+	*o++ = '\n';
+	total += o-dict;
+	if(total < (size_t)len && (out = zsx_new(byte, total))) {
+		memcpy(out, dict, o-dict);
+		o = out+(o-dict);
+		for(int i=0;i<pieces;i++) {
+			memcpy(o, t->piece[i].out, t->piece[i].len);
+			o += t->piece[i].len;
+		}
+	}
 done:
-	zsx_del(item); zsx_del(order); zsx_del(slot); zsx_del(note);
+	for(int i=0;i<pieces;i++) {
+		zsx_del(t->piece[i].item); zsx_del(t->piece[i].note); zsx_del(t->piece[i].out);
+	}
+	zsx_del(t); zsx_del(item); zsx_del(order); zsx_del(slot); zsx_del(dict);
 	return out;
 }
 
@@ -1170,13 +1842,13 @@ byte *zsx_encode(byte *data) {
 	int len = -1, coded = words != 0;
 	if(words) {
 		size_t n = zsx_len(words);
-		best = zsx_new(byte, n+n/8+0x1000);
+		best = zsx_new(byte, n+n/8+0x4000);
 		if(best) len = zsx_parts(words, (int)n, best);
 		zsx_del(words);
 	}
 	//a dictionary weighs on small data, so there both ways are tried
 	if(len < 0 || length < zsx_w_sure) {
-		byte *x = zsx_new(byte, length+length/8+0x1000);
+		byte *x = zsx_new(byte, length+length/8+0x4000);
 		int n = x ? zsx_parts(data, (int)length, x) : -1;
 		if(n >= 0 && (len < 0 || n < len)) {
 			zsx_del(best);
@@ -1202,14 +1874,14 @@ byte *zsx_encode(byte *data) {
 }
 
 //the way back from zsx_parts. Returns how much was decoded, 0 if failed
-static int zsx_parts_read(byte *in, int in_len, byte *out, int room) {
+static int zsx_parts_read(byte *in, int in_len, byte *out, int room, uint32_t kind) {
 	int at = 0;
 	while(in_len > 0) {
 		if(in_len < 8) return 0;
 		uint32_t part = zsx_get32(in), len = zsx_get32(in+4);
 		in += 8; in_len -= 8;
 		if(part > (uint32_t)(room-at) || len > (uint32_t)in_len) return 0;
-		if(!zsx_sorted_read(in, out+at, (int)part, (int)len, 0)) return 0;
+		if(!zsx_sorted_read(in, out+at, (int)part, (int)len, kind)) return 0;
 		at += part; in += len; in_len -= len;
 	}
 	return at;
@@ -1231,7 +1903,7 @@ byte *zsx_decode(byte *data) {
 	int stream_len = (int)archive_len-header_sizes;
 	uint32_t mark = zsx_get32(data+8);
 	uint32_t words = zsx_get32(data+12);
-	if((mark != zsx_mark && mark != zsx_mark_old) || length < 1
+	if((mark != zsx_mark && mark != zsx_mark_two && mark != zsx_mark_old) || length < 1
 		|| length > zsx_buffer-header_sizes || zsx_get32(data+4) != (uint32_t)stream_len
 		|| words > 1)
 		return 0;
@@ -1240,17 +1912,17 @@ byte *zsx_decode(byte *data) {
 	byte *result = 0;
 	int ok = 0;
 	if(plain && mark == zsx_mark_old)
-		ok = zsx_sorted_read(from, plain, length, stream_len, 1) != 0;
+		ok = zsx_sorted_read(from, plain, length, stream_len, mark) != 0;
 	else if(plain && !words)
-		ok = zsx_parts_read(from+4, stream_len-4, plain, length) == (int)length;
+		ok = zsx_parts_read(from+4, stream_len-4, plain, length, mark) == (int)length;
 	else if(plain) {
 		//coded words are only kept when they are shorter than the data
 		byte *text = zsx_new(byte, (size_t)length+1);
-		int n = text ? zsx_parts_read(from+4, stream_len-4, text, length) : 0;
+		int n = text ? zsx_parts_read(from+4, stream_len-4, text, length, mark) : 0;
 		ok = n && zsx_words_read(text, n, plain, length);
 		zsx_del(text);
 	}
-	if(ok && mark == zsx_mark) ok = zsx_crc(plain, length) == zsx_get32(from);
+	if(ok && mark != zsx_mark_old) ok = zsx_crc(plain, length) == zsx_get32(from);
 	if(ok) {
 		memcpy(data, plain, length);
 		zsx_len(data) = length;
@@ -1299,6 +1971,19 @@ void CALLBACK FIO(DWORD E1, DWORD N2, LPOVERLAPPED ol) {
 
 #define max_thread 0x10
 
+//how many chunks fit in memory at once. Says 1 when the batch should stop with
+//the one of len bytes it just took, as another like it would not fit
+static int zsx_batch_full(uint64_t *used, size_t len) {
+	static uint64_t room;
+	if(!*used) {
+		MEMORYSTATUS info;
+		GlobalMemoryStatus(&info);
+		room = info.dwAvailPhys;
+	}
+	*used += (uint64_t)len*8;
+	return *used+(uint64_t)len*8 > room;
+}
+
 int decode = 0;
 volatile LONG zsx_unpack_error = 0;
 
@@ -1319,7 +2004,7 @@ static DWORD WINAPI zsx_layers_thread(LPVOID data) {
 	//a mark still standing is a pass that could not be undone
 	byte *x = (byte*)data;
 	if(zsx_len(x) >= header_sizes && (zsx_get32(x+8) == zsx_mark
-		|| zsx_get32(x+8) == zsx_mark_old)) return 0;
+		|| zsx_get32(x+8) == zsx_mark_two || zsx_get32(x+8) == zsx_mark_old)) return 0;
 	return layers;
 }
 
@@ -1366,8 +2051,9 @@ int test(char *filename) {
 		while(more && !fail)
 		{
 			//read a batch of chunks, each one is decoded by its own thread
-			int live = 0;
-			while(live < max_thread)
+			int live = 0, full = 0;
+			uint64_t used = 0;
+			while(live < max_thread && !full)
 			{
 				size_t chunk_len = 0;
 				size_t got = fread(&chunk_len, 1, sizeof(chunk_len), in);
@@ -1386,6 +2072,9 @@ int test(char *filename) {
 				}
 				zsx_len(buffer) = chunk_len;
 				packed += chunk_len;
+				//the header starts with the length once decoded
+				size_t plain_len = chunk_len<4 ? 0 : zsx_get32(buffer);
+				full = zsx_batch_full(&used, plain_len>chunk_len && plain_len<=zsx_buffer ? plain_len : chunk_len);
 				chunk[live] = buffer;
 				threads[live] = CreateThread(NULL, 0, zsx_layers_thread, (LPVOID)buffer, 0, NULL);
 				live++;
@@ -1459,6 +2148,7 @@ int test(char *filename) {
 	byte ** results = zsx_new(byte*, max_thread);
 	int next_thread = 0;
 	size_t bytesWritten = 0;
+	uint64_t used = 0;
 
 		while (encoded < file_size)
 		{
@@ -1478,7 +2168,7 @@ int test(char *filename) {
 			zsx_len(results[next_thread]) = zsx_bytes_read;
 			threads[next_thread] = CreateThread(NULL, 0, ThreadFunc, (LPVOID)results[next_thread], 0, &ids[next_thread]);
 			next_thread++;
-			if(next_thread==max_thread)
+			if(zsx_batch_full(&used, zsx_bytes_read) || next_thread==max_thread)
 			{
 
 				WaitForMultipleObjects(next_thread, threads, TRUE, INFINITE);
@@ -1494,7 +2184,7 @@ int test(char *filename) {
 					CloseHandle(threads[s]);
 				}
 
-				next_thread=0;
+				next_thread=0; used = 0;
 				printf("               Total : %.2f%%", ((double)encoded / (double)file_size)*100.0);
 			}
 		}
@@ -1864,6 +2554,7 @@ int zsx_pack(const char *outname, char **args, int count) {
 		stored++;
 
 		int live = 0;
+		uint64_t used = 0;
 		while(!kind)
 		{
 			byte *buffer = zsx_new(byte, zsx_buffer);
@@ -1881,8 +2572,8 @@ int zsx_pack(const char *outname, char **args, int count) {
 			//no thread to be had is not a reason to lose the chunk
 			if(!threads[live]) zsx_encode_or_quit(buffer);
 			live++;
-			if(live == max_thread)
-				total_out += zsx_batch(f, threads, chunk, live, 1), live = 0;
+			if(zsx_batch_full(&used, got) || live == max_thread)
+				total_out += zsx_batch(f, threads, chunk, live, 1), live = 0, used = 0;
 		}
 		if(live) total_out += zsx_batch(f, threads, chunk, live, 1);
 
@@ -2032,6 +2723,7 @@ int zsx_unpack(const char *inname, const char *root, int naming) {
 
 		uint64_t entry_out_start = total_out;
 		int live = 0;
+		uint64_t used = 0;
 		for(;;)
 		{
 			int len = 0;
@@ -2048,6 +2740,8 @@ int zsx_unpack(const char *inname, const char *root, int naming) {
 				zsx_del(buffer);
 				continue;
 			}
+			size_t plain_len = len<4 ? 0 : zsx_get32(buffer);
+			int full = zsx_batch_full(&used, plain_len>(size_t)len && plain_len<=zsx_buffer ? plain_len : (size_t)len);
 			chunk[live] = buffer;
 			threads[live] = CreateThread(NULL, 0, zsx_unpack_thread, (LPVOID)buffer, 0, NULL);
 			if(!threads[live] && !zsx_decode(buffer)) {
@@ -2056,10 +2750,10 @@ int zsx_unpack(const char *inname, const char *root, int naming) {
 				break;
 			}
 			live++;
-			if(live == max_thread)
+			if(full || live == max_thread)
 			{
 				total_out += zsx_batch(out, threads, chunk, live, 0);
-				live = 0;
+				live = 0; used = 0;
 				if(zsx_unpack_error) { fail = 1; break; }
 			}
 		}
