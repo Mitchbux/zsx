@@ -312,7 +312,6 @@ def package(arguments: argparse.Namespace) -> tuple[Path, Path]:
         # The corresponding source includes every integration input used by
         # the build recipe, but not build products, caches, fixtures, or a
         # duplicate modified FFmpeg tree.
-        copy_checked(root / "zsx.c", stage / "source" / "zsx.c", "production ZSX source")
         source_ffmpeg_zsx = stage / "source" / "ffmpeg-zsx"
         for directory_name in ("src", "patches", "scripts"):
             copied = copy_tree_files(

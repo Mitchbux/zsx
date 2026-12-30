@@ -1,4 +1,4 @@
-# ZSV2 Windows player
+# ZSV Windows player
 
 `outputs/windows-zsv-player/zsvplay.exe` is a Windows x86_64 SDL2 GUI build
 derived from FFmpeg 6.1.2 `ffplay`.  It is deliberately **not** a general
@@ -14,15 +14,15 @@ opened input, rather than trusting its extension:
 * there must be exactly two streams, with no subtitles, data, attachments, or
   other extra streams;
 * the video stream must be `AV_CODEC_ID_ZSX_DCT_VIDEO`, NUT tag `ZSXD`, and
-  version-1 `ZSXD` extradata;
+  version 3 or 4 `ZSXD` extradata;
 * the audio stream must be `AV_CODEC_ID_ZSX_MDCT_AUDIO`, NUT tag `ZSXM`, and
-  version-2 `ZSXM` extradata.
+  version 3 `ZSXM` extradata.
 
 Only `zsx_dct_video` and `zsx_mdct_audio` decoders are compiled and permitted.
 The normal decoder-forcing options (`-codec`, `-vcodec`, `-acodec`, and
 `-scodec`) and forced-format option are not present.  This rejects normal
-files, renamed MP4/NUT files, NUT with wrong tags/codecs, and the older
-ZSV1/AAC form.  Rejection in the input thread sets a nonzero process status.
+files, renamed MP4/NUT files, NUT with wrong tags/codecs, and files of
+versions 1 and 2.  Rejection in the input thread sets a nonzero process status.
 
 ## Build from source
 

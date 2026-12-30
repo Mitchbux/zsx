@@ -1,6 +1,6 @@
 # ZSV FFmpeg for Linux x86-64
 
-Custom FFmpeg 6.1.2 with H.264/AAC MP4 input and ZSV2 video/audio encoding.
+Custom FFmpeg 6.1.2 with H.264/AAC MP4 input and ZSV video/audio encoding (video version 4).
 The provided executables are statically linked with musl. They do not need
 Nix, an installed FFmpeg, a shared-library package, an API key, or network
 access. This is an **x86-64** Linux build, not ARM64.
@@ -23,7 +23,7 @@ It requires an audio stream and reports an error if none is present.
 ```sh
 ./bin/ffmpeg -i input.mp4 \
   -map 0:v:0 -map 0:a:0 -pix_fmt yuv420p \
-  -c:v zsx_dct_video -zsx_quality 70 -zsx_entropy 3 \
+  -c:v zsx_dct_video -zsx_quality 60 \
   -c:a zsx_mdct_audio -zsx_step 0.016 -ar 44100 -ac 2 \
   -metadata zsv_profile=2 -f nut output.zsv
 ```
@@ -31,14 +31,14 @@ It requires an audio stream and reports an error if none is present.
 To convert only source timecodes 00:30–01:00, put `-ss 30` before `-i`
 and `-t 30` after the input.
 
-- `-zsx_entropy 3`: CPU-friendly 16-bit two-candidate entropy profile.
-- `-zsx_entropy 0`: try multiple profiles and select the smallest; slower.
-- `-zsx_quality 70`: lossy video quality, 1–100.
+- `-zsx_format 3`: write version 3, for players without version 4. The default
+  is 4. Versions 1 and 2 are retired.
+- `-zsx_quality 60`: lossy video quality, 1–100.
 - `-zsx_step 0.016`: lossy MDCT audio quantization step.
 - `-metadata zsv_profile=2 -f nut`: required container profile. The `.zsv`
   suffix alone does not select the muxer.
 
-ZSV here is custom ZSV2 codec data in a NUT container. Ordinary FFmpeg and
+ZSV here is custom ZSX codec data in a NUT container. Ordinary FFmpeg and
 standard MP4 players cannot decode it; use the ZSV browser player or these
 included executables. Input is local-file based; network protocols are disabled.
 This is a focused transcoder, not a build containing every FFmpeg codec/filter.

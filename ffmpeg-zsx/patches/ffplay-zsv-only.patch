@@ -97,9 +97,9 @@ index 7e7b611b81..7cf7f3ce51 100644
 +            par->codec_id == AV_CODEC_ID_ZSX_DCT_VIDEO &&
 +            par->codec_tag == MKTAG('Z', 'S', 'X', 'D') &&
 +            par->extradata_size == 16 && par->extradata &&
-+            !memcmp(par->extradata, dct_prefix, sizeof(dct_prefix)) && par->extradata[4] >= 1 && par->extradata[4] <= 3 && par->extradata[5] == AV_PIX_FMT_YUV420P &&
++            !memcmp(par->extradata, dct_prefix, sizeof(dct_prefix)) && (par->extradata[4] == 3 || par->extradata[4] == 4) && par->extradata[5] == AV_PIX_FMT_YUV420P &&
 +            par->extradata[6] >= 1 && par->extradata[6] <= 100 &&
-+            par->extradata[7] <= (par->extradata[4] == 3) && /* 1 : gray, version 3 only */
++            par->extradata[7] <= 1 && /* 1 : gray */
 +            AV_RL32(par->extradata + 8) == (unsigned int)par->width &&
 +            AV_RL32(par->extradata + 12) == (unsigned int)par->height) {
 +            video_entries++;
@@ -107,7 +107,7 @@ index 7e7b611b81..7cf7f3ce51 100644
 +                   par->codec_id == AV_CODEC_ID_ZSX_MDCT_AUDIO &&
 +                   par->codec_tag == MKTAG('Z', 'S', 'X', 'M') &&
 +                   par->extradata_size == 16 && par->extradata &&
-+                   !memcmp(par->extradata, mdct_prefix, sizeof(mdct_prefix)) && (par->extradata[4] == 2 || par->extradata[4] == 3) && par->extradata[5] == AV_SAMPLE_FMT_FLT &&
++                   !memcmp(par->extradata, mdct_prefix, sizeof(mdct_prefix)) && par->extradata[4] == 3 && par->extradata[5] == AV_SAMPLE_FMT_FLT &&
 +                   (par->extradata[6] == AV_CHANNEL_ORDER_UNSPEC ||
 +                    par->extradata[6] == AV_CHANNEL_ORDER_NATIVE) &&
 +                   par->extradata[7] >= 1 && par->extradata[7] <= 2 &&

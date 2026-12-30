@@ -1,5 +1,9 @@
 # zsv.exe: black and white converter for phones
 
+Writes video version 4 with sound version 3 (see
+[stream profiles](../../ffmpeg-zsx/STREAM_PROFILES.md)). Players older than
+version 4 cannot read it.
+
 Standalone Windows x64 C command-line application. No Python, external
 ffmpeg.exe, or FFmpeg DLL installation is required. The program links the
 patched FFmpeg libraries directly.
@@ -61,8 +65,6 @@ which reads FFmpeg's own Makefiles.
 The recipe downloads and checksum-verifies FFmpeg 6.1.2, applies the
 repository codec sources and patch, then links the Windows executable.
 No repository secrets or private outputs are needed.
-`ZSV_CORE_SOURCE` can select a clean canonical `zsx.c` if a development
-workspace's root source has unrelated experimental command-line additions.
 
 Outputs live under `generated-artifacts/zsv-windows/`. `zsv.o` is supplied
 in the release package to permit relinking against modified FFmpeg libraries.
@@ -85,14 +87,14 @@ Run on Windows 11 x64 with H.264 and MPEG-4 sources: 29.97, 30, 50 fps and
 variable frame rate, wide, portrait, and with phone rotation metadata. Results
 were decoded with the browser's WebAssembly decoder and played in Edge.
 
-Same pictures, black and white, previous stream version against this one:
+Version 3 reference measurements, black and white, sizes including sound:
 
-| Clip | Version 2, quality 70 | Version 3, quality 70 | Version 3, quality 60 (default) |
-| --- | --- | --- | --- |
-| Animation, 404x720, 60 pictures | 1275 KB, 34.9 dB | 426 KB, 36.1 dB | 284 KB, 34.2 dB |
-| Jellyfish, 360x640, 66 pictures | 1236 KB, 41.1 dB | 450 KB, 40.4 dB | 349 KB, 38.8 dB |
-| Crowd, 480x854, 102 pictures | 7526 KB, 31.3 dB | 4014 KB, 33.3 dB | 2986 KB, 31.6 dB |
+| Clip | Quality 70 | Quality 60 (default) |
+| --- | --- | --- |
+| Animation, 404x720, 60 pictures | 426 KB, 36.1 dB | 284 KB, 34.2 dB |
+| Jellyfish, 360x640, 66 pictures | 450 KB, 40.4 dB | 349 KB, 38.8 dB |
+| Crowd, 480x854, 102 pictures | 4014 KB, 33.3 dB | 2986 KB, 31.6 dB |
 
-Sizes include sound. PSNR is measured on brightness, each version against its own
-input. These are short clips; other material will differ. No phone was tested.
-
+PSNR is measured on brightness. Version 4 files are 4 to 51 % smaller at the
+same PSNR on the four clips compared, decode with 3 to 5 times less CPU, and
+take three to six times longer to encode. No phone was tested.

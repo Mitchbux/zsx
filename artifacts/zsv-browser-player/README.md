@@ -1,23 +1,24 @@
 # ZSV browser player
 
-The current demo uses the full snowboard recording, approximately 271.6 seconds,
-center-cropped to 270×480 portrait grayscale at 25 fps with stereo 44.1 kHz audio.
-Video uses DCT-ZSX quality 70 and the CPU-friendly candidate16 entropy profile
-(`-zsx_entropy 3`); audio uses MDCT-ZSX with `-zsx_step 0.016`.
-See [sample encoding instructions](public/sample/README.md) and the
-[mobile benchmark](../../experimental/MOBILE_VIDEO_BENCHMARK.md).
+The player reads ZSV video versions 4 and 3 with version 3 sound. Versions 1
+and 2 are retired: convert such files again from their source. See
+[stream profiles](../../ffmpeg-zsx/STREAM_PROFILES.md) and
+[the sample files](public/sample/README.md).
+
+The full snowboard demo (about 271.6 seconds, 270×480 grayscale, 25 fps) is
+kept in App Storage. If it was encoded with version 1 or 2, convert it again
+before rebuilding the decoder.
 
 ## Playback
 
 - Click **Load Sample** to begin streaming; playback starts once two seconds
   of decoded audio and video are ready; about six seconds are kept ahead.
-- Files made by `tools/zsv` are full-range black and white. Older files are still
-  read, and their blacks and whites are no longer washed out.
+- Files made by `tools/zsv` are full-range black and white.
 - Wide videos stored a quarter turned fill a portrait phone, and are shown
   upright when the screen is wider than high.
 - Controls overlay the video, with centered play/pause and a 5 px seek track.
   They hide after two seconds and reappear on pointer, touch, or keyboard activity.
-- Fullscreen, volume, seeking, and local ZSV2 files are supported.
+- Fullscreen, volume, seeking, and local ZSV files are supported.
 - Web Audio schedules sound independently of video rendering. Buffered sound
   continues during video stalls; actual audio depletion requires rebuffering.
 - There is no whole-file preflight validation. Packet integrity and decoder
@@ -81,8 +82,8 @@ Grayscale frames transfer luma only. Web Audio buffers and canvas storage are
 additional allocations, not part of the decoded-queue budget.
 
 Seeking restarts from the key picture before the target, for files that announce
-`zsv_key_seconds`. Older files are decoded again from the beginning, and late
-seeks in them can take tens of seconds. Seek generations discard obsolete
+`zsv_key_seconds`. Files without it are decoded again from the beginning, and
+late seeks in them can take tens of seconds. Seek generations discard obsolete
 results. File replacement terminates the old worker and audio context.
 
 ## Verification

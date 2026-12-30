@@ -62,13 +62,12 @@ chmod 755 "$WORK_ROOT/tool-bin/x86_64-w64-mingw32-sdl2-config"
 # The integration patch and sources are owned by the native codec build.  The
 # player uses only its ZSX DCT video and ZSX MDCT audio pieces, and refuses to
 # configure if those required current sources are absent.
-for source_file in zsx_core_api.h zsx_core_bridge.c zsx_stream.c zsx_stream.h zsx_mdct_audio.c \
-                   zsx_dct_video.c zsx_coefficient_rle.c zsx_coefficient_rle.h; do
+for source_file in zsx_dct_video.c zsx_mdct_audio.c zsx_fast_video.c zsx_fast_video.h \
+                   zsx_light_video.c zsx_light_video.h; do
     test -f "$SELF_DIR/src/$source_file" ||
         { echo "windows-player build: missing required codec source $source_file" >&2; exit 1; }
     cp "$SELF_DIR/src/$source_file" "$SOURCE/libavcodec/$source_file"
 done
-cp "$ROOT_DIR/zsx.c" "$SOURCE/libavcodec/zsx_core.c"
 patch --batch -d "$SOURCE" -p1 <"$SELF_DIR/patches/ffmpeg-6.1.2-zsx.patch"
 patch --batch -d "$SOURCE" -p1 <"$SELF_DIR/patches/ffplay-zsv-only.patch"
 

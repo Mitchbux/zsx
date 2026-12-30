@@ -593,7 +593,10 @@ static void read_picture(ZsxLightVideo *z, int key) {
 			else {
 				mode[0] = mode[1] = mode[bw] = mode[bw+1] = 4;
 				if (split) for (i = 0; i < 4; i++) {
-					Vector v = read_vector(z, guess_vector(z, bx, by, i, &spread), spread);
+					/* two statements : C leaves the order of arguments open, and
+					 * spread must be set before it is passed on (gcc differs) */
+					Vector g = guess_vector(z, bx, by, i, &spread);
+					Vector v = read_vector(z, g, spread);
 					if (!reachable(z, bx*16 + (i & 1)*8, by*16 + (i >> 1)*8, 8, v)) { z->bad = 1; return; }
 					z->mv[b + (i >> 1)*bw + (i & 1)] = v;
 				} else {

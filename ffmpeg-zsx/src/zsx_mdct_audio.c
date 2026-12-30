@@ -3,9 +3,9 @@
  *
  * This is deliberately not AAC and does not share the AMZSX Python container.
  * Packets contain a complete 1..16384-sample PCM chunk, including the final
- * MDCT block needed to close TDAC.  The coefficient byte stream is compressed
- * with the production ZSX core, but there is no prediction or overlap state
- * between packets.
+ * MDCT block needed to close TDAC.  The frequency levels are coded with the
+ * fast ZSX coder of zsx_fast_video.c (stream version 3); there is no prediction
+ * or overlap state between packets.
  */
 #include "config.h"
 #include "avcodec.h"
@@ -28,11 +28,9 @@
 #include "libavutil/opt.h"
 #include "libavutil/samplefmt.h"
 
-#include "zsx_core_api.h"
 #include "zsx_fast_video.h"
 
-#define ZSXM_VERSION       2
-#define ZSXM_FAST          3 /* same sound, levels coded by the fast ZSX coder */
+#define ZSXM_VERSION       3
 #define ZSXM_BINS          1024
 #define ZSXM_WINDOW        2048
 #define ZSXM_FFT           4096
@@ -52,7 +50,6 @@ typedef struct ZSXMDCTContext {
     const AVClass *class;
     double step;
     int ms;
-    int format;
     ZsxFastVideo *fast;
     double window[ZSXM_WINDOW], turn_cos[ZSXM_BINS], turn_sin[ZSXM_BINS];
 } ZSXMDCTContext;
@@ -64,8 +61,6 @@ static const AVOption zsx_mdct_audio_options[] = {
       OFFSET(step), AV_OPT_TYPE_DOUBLE, { .dbl = 0.016 }, 1e-9, 1000.0, AE },
     { "zsx_ms", "use orthonormal mid/side coding for stereo",
       OFFSET(ms), AV_OPT_TYPE_BOOL, { .i64 = 1 }, 0, 1, AE },
-    { "zsx_format", "stream version: 3=fast ZSX, 2=older players",
-      OFFSET(format), AV_OPT_TYPE_INT, { .i64 = ZSXM_FAST }, 2, 3, AE },
     { NULL },
 };
 
@@ -186,37 +181,6 @@ static void zsxm_synthesis(const ZSXMDCTContext *s, const int32_t *quant, double
             fft[i].re * s->window[i];
 }
 
-static int zsxm_put_varint(uint8_t **dst, const uint8_t *end, uint32_t value)
-{
-    do {
-        if (*dst >= end)
-            return AVERROR(EOVERFLOW);
-        *(*dst)++ = (value & ~0x7fU ? 0x80 : 0) | (value & 0x7f);
-        value >>= 7;
-    } while (value);
-    return 0;
-}
-
-static int zsxm_get_varint(const uint8_t **src, const uint8_t *end, uint32_t *value)
-{
-    uint32_t result = 0;
-    int i;
-    for (i = 0; i < 5; i++) {
-        uint8_t byte;
-        if (*src >= end)
-            return AVERROR_INVALIDDATA;
-        byte = *(*src)++;
-        if (i == 4 && byte > 0x0f)
-            return AVERROR_INVALIDDATA;
-        result |= (uint32_t)(byte & 0x7f) << (7 * i);
-        if (!(byte & 0x80)) {
-            *value = result;
-            return 0;
-        }
-    }
-    return AVERROR_INVALIDDATA;
-}
-
 static int zsxm_init(AVCodecContext *avctx)
 {
     ZSXMDCTContext *s = avctx->priv_data;
@@ -247,8 +211,7 @@ static int zsxm_init(AVCodecContext *avctx)
         if (!avctx->extradata)
             return AVERROR(ENOMEM);
         memcpy(avctx->extradata, magic, sizeof(magic));
-        avctx->extradata[4] = s->format;
-        if (s->format == ZSXM_FAST && !(s->fast = zsx_fast_open_levels(1)))
+        if (!(s->fast = zsx_fast_open_levels(1)))
             return AVERROR(ENOMEM);
         avctx->extradata[6] = avctx->ch_layout.order;
         avctx->extradata[7] = avctx->ch_layout.nb_channels;
@@ -259,14 +222,13 @@ static int zsxm_init(AVCodecContext *avctx)
     }
     if (avctx->extradata_size != (int)sizeof(magic) + 10 ||
         memcmp(avctx->extradata, magic, 4) ||
-        (avctx->extradata[4] != ZSXM_VERSION && avctx->extradata[4] != ZSXM_FAST) ||
+        avctx->extradata[4] != ZSXM_VERSION ||
         avctx->extradata[5] != AV_SAMPLE_FMT_FLT ||
         (avctx->extradata[6] != AV_CHANNEL_ORDER_UNSPEC &&
          avctx->extradata[6] != AV_CHANNEL_ORDER_NATIVE) ||
         !avctx->extradata[7] || avctx->extradata[7] > ZSXM_MAX_CHANNELS)
         return AVERROR_INVALIDDATA;
-    s->format = avctx->extradata[4];
-    if (s->format == ZSXM_FAST && !(s->fast = zsx_fast_open_levels(0)))
+    if (!(s->fast = zsx_fast_open_levels(0)))
         return AVERROR(ENOMEM);
     avctx->sample_fmt = AV_SAMPLE_FMT_FLT;
     av_channel_layout_uninit(&avctx->ch_layout);
@@ -291,8 +253,8 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
     ZSXMDCTContext *s = avctx->priv_data;
     const int channels = avctx->ch_layout.nb_channels;
     int samples, frames, ret = 0, i, f, ch;
-    size_t coeff_count, raw_capacity, raw_size, coded_size = 0, packet_size;
-    uint8_t *raw = NULL, *coded = NULL, *dst;
+    size_t coeff_count, raw_size, coded_size = 0, packet_size;
+    
     const uint8_t *payload;
     int32_t *levels = NULL;
     double *coeff = NULL;
@@ -306,16 +268,15 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
     samples = frame->nb_samples;
     frames = (samples + 2 * ZSXM_BINS - 1) / ZSXM_BINS;
     if (av_size_mult((size_t)frames * channels, ZSXM_BINS, &coeff_count) ||
-        av_size_mult(coeff_count, 5, &raw_capacity) || raw_capacity > ZSXM_MAX_RAW)
+        coeff_count > ZSXM_MAX_RAW / 5)
         return AVERROR(EOVERFLOW);
     wire_step = s->step;
     if (!isfinite(wire_step) || wire_step <= 0)
         return AVERROR(EINVAL);
     coeff = av_malloc_array(ZSXM_BINS, sizeof(*coeff));
     fft = av_malloc_array(ZSXM_FFT, sizeof(*fft));
-    raw = av_malloc(raw_capacity);
     levels = av_malloc_array(coeff_count, sizeof(*levels));
-    if (!coeff || !fft || !raw || !levels) {
+    if (!coeff || !fft || !levels) {
         ret = AVERROR(ENOMEM);
         goto done;
     }
@@ -324,7 +285,6 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
             ret = AVERROR_INVALIDDATA;
             goto done;
         }
-    dst = raw;
     for (f = 0; f < frames; f++) for (ch = 0; ch < channels; ch++) {
         zsxm_analysis(s, (const float *)frame->extended_data[0], samples, channels,
                       s->ms && channels == 2, f, ch, coeff, fft);
@@ -338,23 +298,11 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
             }
             q = (int32_t)qd;
             levels[((size_t)f * channels + ch) * ZSXM_BINS + i] = q;
-            if (s->fast)
-                continue;
-            ret = zsxm_put_varint(&dst, raw + raw_capacity,
-                                  ((uint32_t)q << 1) ^ -(uint32_t)(q < 0));
-            if (ret < 0)
-                goto done;
         }
     }
-    raw_size = dst - raw;
-    if (s->fast) {
-        raw_size = coeff_count;
-        ret = zsx_fast_pack_levels(s->fast, levels, frames, channels,
-                                   ZSXM_BINS, &payload, &coded_size);
-    } else {
-        ret = zsx_ffmpeg_encode(raw, raw_size, &coded, &coded_size);
-        payload = coded;
-    }
+    raw_size = coeff_count; /* the levels, counted */
+    ret = zsx_fast_pack_levels(s->fast, levels, frames, channels,
+                               ZSXM_BINS, &payload, &coded_size);
     if (ret < 0 || coded_size > ZSXM_MAX_RAW || coded_size > INT_MAX) {
         ret = ret < 0 ? AVERROR_INVALIDDATA : AVERROR(EOVERFLOW);
         goto done;
@@ -368,7 +316,7 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
     if (ret < 0)
         goto done;
     memcpy(pkt->data, "ZSXM", 4);
-    pkt->data[4] = s->format;
+    pkt->data[4] = ZSXM_VERSION;
     pkt->data[5] = s->ms && channels == 2 ? ZSXM_FLAG_MS : 0;
     pkt->data[6] = channels;
     pkt->data[7] = avctx->ch_layout.order;
@@ -387,8 +335,6 @@ static int zsxm_encode(AVCodecContext *avctx, AVPacket *pkt,
     *got_packet = 1;
 
 done:
-    zsx_ffmpeg_free(coded);
-    av_free(raw);
     av_free(levels);
     av_free(coeff);
     av_free(fft);
@@ -399,20 +345,20 @@ static int zsxm_decode(AVCodecContext *avctx, AVFrame *frame,
                        int *got_frame, AVPacket *avpkt)
 {
     ZSXMDCTContext *s = avctx->priv_data;
-    const uint8_t *p = avpkt->data, *src, *end;
+    const uint8_t *p = avpkt->data;
     const int channels = avctx->ch_layout.nb_channels;
-    uint32_t samples, frames, raw_size, coded_size, stored_crc, value;
+    uint32_t samples, frames, raw_size, coded_size, stored_crc;
     uint64_t mask;
     float wire_step;
-    uint8_t *check = NULL, *raw = NULL;
-    size_t coeff_count, output_count, decoded_size = 0, packet_size;
+    uint8_t *check = NULL;
+    size_t coeff_count, output_count, packet_size;
     int32_t *quant = NULL;
     double *overlap = NULL;
     ZSXMComplex *fft = NULL;
     int ret = 0, f, ch, i, use_ms;
 
     if (avpkt->size < ZSXM_HEADER || memcmp(p, "ZSXM", 4) ||
-        p[4] != s->format || (p[5] & ~ZSXM_FLAG_MS) ||
+        p[4] != ZSXM_VERSION || (p[5] & ~ZSXM_FLAG_MS) ||
         p[6] != channels || p[7] != avctx->ch_layout.order ||
         AV_RL16(p + 16) != ZSXM_BINS || AV_RL16(p + 18))
         return AVERROR_INVALIDDATA;
@@ -438,7 +384,7 @@ static int zsxm_decode(AVCodecContext *avctx, AVFrame *frame,
     if (packet_size != (size_t)avpkt->size)
         return AVERROR_INVALIDDATA;
     if (av_size_mult((size_t)frames * channels, ZSXM_BINS, &coeff_count) ||
-        raw_size < coeff_count || raw_size > coeff_count * 5 ||
+        raw_size != coeff_count ||
         av_size_mult((size_t)(frames * ZSXM_BINS + ZSXM_BINS), channels,
                      &output_count))
         return AVERROR_INVALIDDATA;
@@ -450,13 +396,6 @@ static int zsxm_decode(AVCodecContext *avctx, AVFrame *frame,
         ret = AVERROR_INVALIDDATA;
         goto done;
     }
-    if (!s->fast) {
-        ret = zsx_ffmpeg_decode(p + ZSXM_HEADER, coded_size, &raw, &decoded_size);
-        if (ret < 0 || decoded_size != raw_size) {
-            ret = AVERROR_INVALIDDATA;
-            goto done;
-        }
-    }
     quant = av_malloc_array(coeff_count, sizeof(*quant));
     overlap = av_calloc(output_count, sizeof(*overlap));
     fft = av_malloc_array(ZSXM_FFT, sizeof(*fft));
@@ -464,21 +403,8 @@ static int zsxm_decode(AVCodecContext *avctx, AVFrame *frame,
         ret = AVERROR(ENOMEM);
         goto done;
     }
-    if (s->fast && (raw_size != coeff_count ||
-        zsx_fast_unpack_levels(s->fast, p + ZSXM_HEADER, coded_size, quant,
-                               frames, channels, ZSXM_BINS))) {
-        ret = AVERROR_INVALIDDATA;
-        goto done;
-    }
-    src = raw;
-    end = s->fast ? raw : raw + raw_size;
-    for (i = 0; !s->fast && i < coeff_count; i++) {
-        ret = zsxm_get_varint(&src, end, &value);
-        if (ret < 0)
-            goto done;
-        quant[i] = (int32_t)((value >> 1) ^ -(int32_t)(value & 1));
-    }
-    if (src != end) {
+    if (zsx_fast_unpack_levels(s->fast, p + ZSXM_HEADER, coded_size, quant,
+                               frames, channels, ZSXM_BINS)) {
         ret = AVERROR_INVALIDDATA;
         goto done;
     }
@@ -511,7 +437,6 @@ static int zsxm_decode(AVCodecContext *avctx, AVFrame *frame,
     ret = avpkt->size;
 done:
     av_free(check);
-    zsx_ffmpeg_free(raw);
     av_free(quant);
     av_free(overlap);
     av_free(fft);
@@ -520,7 +445,7 @@ done:
 
 const FFCodec ff_zsx_mdct_audio_encoder = {
     .p.name         = "zsx_mdct_audio",
-    CODEC_LONG_NAME("ZSX experimental MDCT audio"),
+    CODEC_LONG_NAME("ZSXM MDCT audio, version 3"),
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_ZSX_MDCT_AUDIO,
     .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SMALL_LAST_FRAME |
@@ -535,7 +460,7 @@ const FFCodec ff_zsx_mdct_audio_encoder = {
 
 const FFCodec ff_zsx_mdct_audio_decoder = {
     .p.name         = "zsx_mdct_audio",
-    CODEC_LONG_NAME("ZSX experimental MDCT audio"),
+    CODEC_LONG_NAME("ZSXM MDCT audio, version 3"),
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_ZSX_MDCT_AUDIO,
     .p.capabilities = AV_CODEC_CAP_DR1,

@@ -5,16 +5,16 @@ This is an unsigned, experimental Windows 10/11 x86_64 package.  Extract the
 ZIP into a new folder; it is standalone and has no installer, registry step,
 or system-wide change.  Keep zsvplay.exe and SDL2.dll together.
 
-Run the included ZSV2 sample from that extracted folder:
+Run the included ZSV sample from that extracted folder:
 
     zsvplay.exe sample.zsv
 
 The current player is CLI-only.  It does not include a file picker.  A local
 `.zsv` path may be supplied on the command line, or a `.zsv` file may be
 dragged onto zsvplay.exe in Windows Explorer.  The player accepts only the
-native ZSV2 NUT profile (`zsv_profile=2`), with exactly one ZSX DCT video
-stream (`ZSXD`) and one ZSX MDCT audio stream (`ZSXM`).  It is not the older
-ZSV1/AAC format and is not a general-format media player.
+native ZSV NUT profile (`zsv_profile=2`), with exactly one ZSX DCT video
+stream (`ZSXD`) and one ZSX MDCT audio stream (`ZSXM`), video
+version 3 or 4 and sound version 3.  Versions 1 and 2 are not supported, and it is not a general-format media player.
 
 The normal ffplay controls are retained by the current integration patch:
 
@@ -50,7 +50,6 @@ COMPLETE CORRESPONDING SOURCE AND REBUILD
 
 The `source` directory is self-contained for rebuilding this player:
 
-* `source/zsx.c` is the production ZSX core.
 * `source/ffmpeg-zsx/src/` contains all checked-in codec integration C and
   header files.
 * `source/ffmpeg-zsx/patches/` contains every FFmpeg and ffplay integration

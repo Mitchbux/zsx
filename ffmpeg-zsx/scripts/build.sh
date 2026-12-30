@@ -40,17 +40,7 @@ mkdir -p "$BUILD"
 tar -xf "$ARCHIVE" -C "$BUILD"
 mv "$BUILD/ffmpeg-${VERSION}" "$SOURCE"
 
-# Copy the production root verbatim.  No experimental source is consulted.
-cp "$ROOT_DIR/zsx.c" "$SOURCE/libavcodec/zsx_core.c"
-cp "$SELF_DIR/src/zsx_core_api.h" "$SOURCE/libavcodec/zsx_core_api.h"
-cp "$SELF_DIR/src/zsx_core_bridge.c" "$SOURCE/libavcodec/zsx_core_bridge.c"
-cp "$SELF_DIR/src/zsx_stream.c" "$SELF_DIR/src/zsx_stream.h" "$SOURCE/libavcodec/"
-cp "$SELF_DIR/src/zsx_video.c" "$SOURCE/libavcodec/zsx_video.c"
-cp "$SELF_DIR/src/zsx_dct_video.c" "$SOURCE/libavcodec/zsx_dct_video.c"
-cp "$SELF_DIR/src/zsx_coefficient_rle.c" "$SOURCE/libavcodec/zsx_coefficient_rle.c"
-cp "$SELF_DIR/src/zsx_coefficient_rle.h" "$SOURCE/libavcodec/zsx_coefficient_rle.h"
-cp "$SELF_DIR/src/zsx_audio.c" "$SOURCE/libavcodec/zsx_audio.c"
-cp "$SELF_DIR/src/zsx_mdct_audio.c" "$SOURCE/libavcodec/zsx_mdct_audio.c"
+cp "$SELF_DIR"/src/*.[ch] "$SOURCE/libavcodec/"
 patch --batch -d "$SOURCE" -p1 < "$SELF_DIR/patches/ffmpeg-6.1.2-zsx.patch"
 
 cd "$SOURCE"
@@ -91,8 +81,8 @@ fi
     --enable-protocol=file,pipe \
     --enable-demuxer=mov,mp3,nut,rawvideo,pcm_f32le,wav \
     --enable-muxer=nut,rawvideo,pcm_f32le,wav \
-    --enable-decoder=aac,h264,mp3float,pcm_f32le,pcm_s16le,rawvideo,zsx_audio,zsx_mdct_audio,zsx_video,zsx_dct_video \
-    --enable-encoder=pcm_f32le,pcm_s16le,rawvideo,zsx_audio,zsx_mdct_audio,zsx_video,zsx_dct_video \
+    --enable-decoder=aac,h264,mp3float,pcm_f32le,pcm_s16le,rawvideo,zsx_mdct_audio,zsx_dct_video \
+    --enable-encoder=pcm_f32le,pcm_s16le,rawvideo,zsx_mdct_audio,zsx_dct_video \
     --enable-parser=aac,h264,mpegaudio \
     --enable-filter=anull,aresample,format,null,scale \
     --enable-small

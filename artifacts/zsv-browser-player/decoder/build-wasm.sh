@@ -26,7 +26,6 @@ rm -rf "$SRC" "$BUILD"; mkdir -p "$BUILD"; tar -xf "$ARCHIVE" -C "$BUILD"; mv "$
 for file in "$ROOT"/ffmpeg-zsx/src/zsx_*.c "$ROOT"/ffmpeg-zsx/src/zsx_*.h; do
   cp "$file" "$SRC/libavcodec/"
 done
-cp "$ROOT/zsx.c" "$SRC/libavcodec/zsx_core.c"
 patch -d "$SRC" -p1 < "$ROOT/ffmpeg-zsx/patches/ffmpeg-6.1.2-zsx.patch"
 (cd "$SRC" && emconfigure ./configure --disable-autodetect --disable-everything --disable-programs --disable-doc --disable-network --disable-x86asm --disable-asm --disable-pthreads --disable-shared --disable-avdevice --disable-avfilter --disable-swscale --disable-swresample --disable-postproc --enable-avcodec --enable-avformat --enable-avutil --enable-demuxer=nut --enable-decoder=zsx_dct_video,zsx_mdct_audio --enable-cross-compile --arch=wasm32 --target-os=none --cc=emcc --cxx=em++ --ar=emar --ranlib=emranlib --extra-cflags="-I$HERE -msimd128")
 emmake make -C "$SRC" -j"${JOBS:-2}"

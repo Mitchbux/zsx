@@ -93,8 +93,6 @@ def main():
             if target.exists() and target.stat().st_mtime > max(newest, source.stat().st_mtime):
                 continue
             extra = ["-DHAVE_AV_CONFIG_H", "-DBUILDING_" + library]
-            if name == "zsx_core.o":
-                extra += ["-DZSX_LIBRARY", "-Dmain=zsx_cli_main"]
             if name.startswith(("zsx_fast", "zsx_light")):
                 extra += ["-O3"]
             relative = source.relative_to(root).as_posix()

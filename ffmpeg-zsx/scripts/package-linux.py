@@ -26,7 +26,6 @@ def main():
     copy(ROOT / "ffmpeg-zsx/scripts/transcode-mp4.sh", PACKAGE / "transcode-mp4.sh")
     (PACKAGE / "transcode-mp4.sh").chmod(0o755)
     copy(UPSTREAM, PACKAGE / "source/ffmpeg-6.1.2.tar.xz")
-    copy(ROOT / "zsx.c", PACKAGE / "source/zsx.c")
     for name in ("src", "patches"):
         shutil.copytree(ROOT / "ffmpeg-zsx" / name,
                         PACKAGE / "source/ffmpeg-zsx" / name, dirs_exist_ok=True)
