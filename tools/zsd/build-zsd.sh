@@ -10,6 +10,7 @@ hxml="$project_dir/buildzsd.hxml"
 generated_dir="$project_dir/tools/zsd/generated"
 output_dir="$project_dir/outputs"
 output_cs="$output_dir/Zsd.cs"
+output_compact_cs="$output_dir/Zsd.obf.cs"
 source_map="$output_dir/Zsd.source-map.txt"
 notices="$output_dir/Zsd.NOTICES.txt"
 validation_dir=""
@@ -32,13 +33,15 @@ require_command() {
 require_command haxe
 require_command haxelib
 require_command mcs
+require_command python3
 
 mkdir -p "$output_dir"
 # A prior result is never allowed to look like the result of this invocation.
 # New deliverables stay in validation_dir until every validation succeeds.
-rm -f "$output_cs" "$source_map" "$notices"
+rm -f "$output_cs" "$output_compact_cs" "$source_map" "$notices"
 validation_dir=$(mktemp -d "$output_dir/.zsd-net40-validation.XXXXXX")
 staged_cs="$validation_dir/Zsd.cs"
+staged_compact_cs="$validation_dir/Zsd.obf.cs"
 staged_source_map="$validation_dir/Zsd.source-map.txt"
 staged_notices="$validation_dir/Zsd.NOTICES.txt"
 
@@ -67,12 +70,16 @@ rm -rf "$generated_dir"
 
 "$script_dir/combine-cs.sh" "$generated_dir/src" "$staged_cs" "$staged_source_map"
 cp "$script_dir/THIRD-PARTY-NOTICES.txt" "$staged_notices"
+python3 "$script_dir/compact-csharp.py" "$staged_cs" "$staged_compact_cs"
 
 # Compile exactly as a .NET 4/C# 4 executable with no hxcs assembly reference.
 # The resulting executable is disposable; Zsd.cs is the deliverable.
 mcs -sdk:4 -langversion:4 -target:exe \
   -out:"$validation_dir/Zsd.exe" \
   "$staged_cs"
+mcs -sdk:4 -langversion:4 -target:exe \
+  -out:"$validation_dir/Zsd-obf.exe" \
+  "$staged_compact_cs"
 
 if command -v monodis >/dev/null 2>&1 &&
   monodis --assemblyref "$validation_dir/Zsd.exe" | grep -qi 'hxcs'; then
@@ -86,11 +93,13 @@ if grep -RIl --include='*.cs' 'hxcs' "$generated_dir/src" >/dev/null 2>&1; then
 fi
 
 mv -f "$staged_cs" "$output_cs"
+mv -f "$staged_compact_cs" "$output_compact_cs"
 mv -f "$staged_source_map" "$source_map"
 mv -f "$staged_notices" "$notices"
 
 printf '%s\n' \
   "Built standalone source: $output_cs" \
+  "Built compact source:    $output_compact_cs" \
   "Source map manifest:    $source_map" \
   "License notices:        $notices" \
   "Validated with: mcs -sdk:4 -langversion:4 -target:exe"

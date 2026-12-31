@@ -44,7 +44,7 @@ class Zsd {
     var archive = ZsdArchive.fromSources(ZsdInputs.collect(parsed.rest));
     var container = ZsdContainer.pack(archive); // Compression happens before any network request.
     var chunkLimit = parsed.options.provider == "shortio" ? zsd.ZsdShortIo.CHUNK_BYTES : ZsdProtocol.CHUNK_BYTES;
-    Sys.println("Uploading ZSX3 v1: " + container.length + " compressed bytes in <= " + chunkLimit + "-byte chunks...");
+    Sys.println("Uploading ZSX3 v2: " + container.length + " compressed bytes in <= " + chunkLimit + "-byte chunks...");
     var id = protocol.upload(container);
     var envDomain = Sys.getEnv("SHORT_IO_DOMAIN");
     var defaultPrefix = "zsd-sio-v1:" + ZsdProtocol.DEFAULT_SHORT_IO_DOMAIN + ":";
@@ -154,7 +154,7 @@ class Zsd {
         ZsdBinary.fail("pack output replacement failed and rollback failed: " + rollbackError + "; original error: " + Std.string(e));
       ZsdBinary.fail("pack output replacement failed; existing output was restored: " + Std.string(e));
     }
-    Sys.println("Wrote ZSX3 v1 archive: " + output);
+    Sys.println("Wrote ZSX3 v2 archive: " + output);
   }
 
   static function unpack(args:Array<String>):Void {
@@ -253,9 +253,9 @@ class Zsd {
     "  zsd get [NETWORK OPTIONS] [--output DIR] [--force] SHORT_ID\n" +
     "  zsd pack --output FILE.zsd [--force] <file|folder|wildcard>...\n" +
     "  zsd unpack [--output DIR] [--force] FILE.zsd\n\n" +
-    "pack/upload write ZSX3 v1: all files in one tar-like ZSDP v1 stream,\n" +
-    "then one ZSL1 compression pass (not POSIX tar or native ZSX2).\n" +
-    "get/unpack verify ZSX3 v1 or legacy ZSDC v1 fully before extraction.\n\n" +
+    "pack/upload write ZSX3 v2: all files in one tar-like ZSDP v1 stream,\n" +
+    "then compressed by zsx.c blocks (not POSIX tar).\n" +
+    "get/unpack verify ZSX3 v2, v1 or legacy ZSDC v1 fully before extraction.\n\n" +
     "NETWORK OPTIONS: --provider legacy|shortio  --domain HOST\n" +
     "                 --endpoint URL  --timeout-ms N  --retries N  --pace-ms N\n\n" +
     "Defaults: Short.io on pex.s.gy; get extracts into the CURRENT directory.\n" +

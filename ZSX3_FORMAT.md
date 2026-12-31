@@ -1,4 +1,27 @@
-# ZSX3 archive format — version 1
+# ZSX3 archive format — versions 1 and 2
+
+## Version 2 (what Zsd writes now)
+
+The 54-byte outer header is the one of version 1 below, with version `00 02`.
+The inner ZSDP v1 stream and all its checks are unchanged. The compressed
+stream is no longer ZSL1: it is the compressor of `zsx.c` (mark `ZSX6`,
+kept in `reference/zsx6.c`, ported in `zsd/Zsx6*.hx`):
+
+```text
+repeat until U bytes are decoded:
+  u64 LE   block length B
+  B bytes  one zsx_encode block (16-byte header, CRC-32, sorted data)
+```
+
+Every block holds `min(48 MiB, remaining)` bytes. This is the layout of a
+`.zsx` file from a 64-bit build of `zsx.c`, so `zsx -d` applied to the bytes
+from offset 54 gives the ZSDP stream. It is not the native multi-file archive
+of `zsx -f`, which also happens to be called ZSX3.
+
+Version 1 and ZSDC v1 stay readable and are no longer written. The rest of
+this document describes version 1.
+
+# Version 1
 
 ZSX3 is a **new archive container**, not a new compression algorithm. Zsd
 `pack` and `upload` now write it by default, retaining the `.zsd` extension.

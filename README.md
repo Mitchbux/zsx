@@ -61,11 +61,13 @@ Zsd.exe upload "C:\MyFolder" "C:\Logs\*.txt"
 Zsd.exe get ENTRY_ID
 ```
 
-New packs/uploads write **ZSX3 v1**: all files are concatenated into one
+[`outputs/Zsd.obf.cs`](outputs/Zsd.obf.cs) is the compact distribution source. It removes comments and Haxe `#line` mappings and minifies whitespace. Keep `outputs/Zsd.NOTICES.txt` with it when distributing.
+
+New packs/uploads write **ZSX3 v2**: all files are concatenated into one
 deterministic tar-like ZSDP v1 record stream (not POSIX tar), then compressed
-once with the existing ZSL1 byte-stream codec before storing small URL entries.
-Legacy ZSDC v1 archives remain readable; native ZSX2 is a separate per-file
-archive format, not a Zsd input format. See [ZSX3 wire bytes](ZSX3_FORMAT.md).
+with the current `zsx.c` compressor in blocks up to 48 MiB. ZSX3 v1 and legacy
+ZSDC v1 archives remain readable, but older Zsd builds cannot read v2. Native
+ZSX2 remains a separate archive format, not a Zsd input format. See [ZSX3 wire bytes](ZSX3_FORMAT.md).
 Short.io `originalURL` values are exactly `https://pex.wf/#` plus standard Base64;
 the configured shortening domain remains separate, and old carriers remain readable.
 Downloads validate and decompress the archive before extraction. Folder structure

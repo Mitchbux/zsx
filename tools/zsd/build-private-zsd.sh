@@ -69,14 +69,17 @@ try:
     public_files = [
         "README.md", "ZSX3_FORMAT.md", "ZSX_LATEST_FORMAT.md",
         "Zsd.hx", "ZsxLatest.hx", "buildzsd.hxml", "outputs/Zsd.NOTICES.txt",
-        "outputs/Zsd.cs", "outputs/Zsd.source-map.txt", "reference/csdownload-0.3.cs",
-        "reference/zsx-latest.c",
+        "outputs/Zsd.cs", "outputs/Zsd.obf.cs", "outputs/Zsd.source-map.txt",
+        "reference/csdownload-0.3.cs",
+        "reference/zsx-latest.c", "reference/zsx6.c",
         "tools/zsd/THIRD-PARTY-NOTICES.txt", "tools/zsd/build-zsd.sh",
-        "tools/zsd/combine-cs.sh", "tools/zsd/build-private-zsd.sh",
+        "tools/zsd/combine-cs.sh", "tools/zsd/compact-csharp.py",
+        "tools/zsd/build-private-zsd.sh",
         "tools/zsd/verify-private-zsd.py", "zsd/README.md", "zsd/ZsdArchive.hx",
         "zsd/ZsdBinary.hx", "zsd/ZsdContainer.hx", "zsd/ZsdFs.hx",
         "zsd/ZsdHttp.hx", "zsd/ZsdInputs.hx", "zsd/ZsdProtocol.hx",
         "zsd/ZsdShortIo.hx",
+        "zsd/Zsx6.hx", "zsd/Zsx6Sort.hx", "zsd/Zsx6Words.hx",
     ]
     public_zip = work / "zsd-net40-source.zip"
     with zipfile.ZipFile(public_zip, "w", zipfile.ZIP_DEFLATED) as bundle:

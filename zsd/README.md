@@ -1,15 +1,16 @@
 # ZSD archive transport
 
 `zsd` packages all files into one deterministic tar-like **ZSDP v1** record
-stream (not POSIX tar), then calls `ZsxLatest.encode(Bytes)` once over that
-whole stream. New `pack`/`upload` outputs use the **ZSX3 v1** container with
-the existing ZSL1 codec, not independently compressed files. It stores bounded pieces
+stream (not POSIX tar), then compresses that
+whole stream with the `zsx.c` compressor in blocks of up to 48 MiB. New
+`pack`/`upload` outputs use the **ZSX3 v2** container, not independently
+compressed files. It stores bounded pieces
 through Short.io by default (with an optional legacy is.gd provider). Downloading
-retrieves the chunk tree, verifies every length and SHA-256 digest, then calls
-`ZsxLatest.decode(Bytes)` before staging extraction.
+retrieves the chunk tree, verifies every length and SHA-256 digest, then decompresses it before staging extraction.
 See [the exact ZSX3 wire specification](../ZSX3_FORMAT.md). `get`/`unpack`
-also retain the legacy **ZSDC v1** reader; no native ZSX2 archive support is
-implied. The codec's internal 12 MiB blocks remain independent of file boundaries.
+also retain the **ZSX3 v1** and **ZSDC v1** (ZSL1) readers; older Zsd builds
+cannot read v2. Blocks are independent of file boundaries. Compression uses up
+to eight threads and several hundred MiB of memory on large inputs.
 
 ## Commands
 
@@ -99,9 +100,8 @@ and also read old Short.io `http://ok.com/?` carriers using the historical
 dot/underscore Base64 alphabet. Invalid prefixes, mixed alphabets, missing or
 misplaced padding, and noncanonical padding bits in the new carrier are errors.
 Legacy provider writing retains `http://ok.com/?` and its custom alphabet.
-The carrier is independent of the archive format: new writes carry **ZSX3 v1**,
-while legacy **ZSDC v1** containers remain readable. ZSDP v1, ZSL1 compression
-and ZSDT v1 trees are unchanged; ZSX3 is a new archive frame, not a new codec.
+The carrier is independent of the archive format: new writes carry **ZSX3 v2**,
+while **ZSX3 v1** and **ZSDC v1** containers remain readable. ZSDP v1 and ZSDT v1 trees are unchanged.
 Short.io still uses 1450-byte chunks and 12-child metadata nodes. The outer
 `zsd-sio-v1:domain:path` reference identifies the provider without changing
 legacy IDs, legacy uploads/downloads, or the compressed archive codec.
@@ -272,7 +272,7 @@ cross-platform checks do not eliminate races with another process actively
 replacing directories during extraction. Staging and rollback handle ordinary
 write failures, not power loss or concurrent filesystem attacks.
 
-`ZSDP` (record stream), `ZSX3` (new compressed archive container), legacy
+`ZSDP` (record stream), `ZSX3` (compressed archive container), legacy
 `ZSDC` (read-only compressed container), and `ZSDT` (chunk-tree
 metadata) are versioned binary formats with explicit byte lengths and SHA-256
 digests. They avoid historical comma/colon/path ambiguity. Legacy

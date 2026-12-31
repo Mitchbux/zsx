@@ -31,3 +31,8 @@ referenced by the generated Zsd.exe or required beside it at runtime.
 
 The Haxe source locations in Zsd.cs are retained through C# #line directives.
 The sibling Zsd.source-map.txt records their source-path inventory.
+
+Suffix sorting (zsd/Zsx6Sort.hx) is ported from zsx.c and is written after
+sais-lite, under the MIT License terms above:
+
+Copyright (c) 2008-2010 Yuta Mori All Rights Reserved.

@@ -67,6 +67,9 @@ zsd/ZsdHttp.cs
 zsd/ZsdInputs.cs
 zsd/ZsdProtocol.cs
 zsd/ZsdShortIo.cs
+zsd/Zsx6.cs
+zsd/Zsx6Sort.cs
+zsd/Zsx6Words.cs
 
 [haxe-source-paths]
 /home/runner/workspace/Zsd.hx
@@ -79,6 +82,9 @@ zsd/ZsdShortIo.cs
 /home/runner/workspace/zsd/ZsdInputs.hx
 /home/runner/workspace/zsd/ZsdProtocol.hx
 /home/runner/workspace/zsd/ZsdShortIo.hx
+/home/runner/workspace/zsd/Zsx6.hx
+/home/runner/workspace/zsd/Zsx6Sort.hx
+/home/runner/workspace/zsd/Zsx6Words.hx
 /nix/store/5jm5dzbx9vz8fl7j3bdqv8mj8b6z3pq4-haxe-4.3.6/lib/haxe/std/StringTools.hx
 /nix/store/5jm5dzbx9vz8fl7j3bdqv8mj8b6z3pq4-haxe-4.3.6/lib/haxe/std/cs/Boot.hx
 /nix/store/5jm5dzbx9vz8fl7j3bdqv8mj8b6z3pq4-haxe-4.3.6/lib/haxe/std/cs/Lib.hx

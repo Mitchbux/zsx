@@ -39,6 +39,11 @@
 // 
 // The Haxe source locations in Zsd.cs are retained through C# #line directives.
 // The sibling Zsd.source-map.txt records their source-path inventory.
+// 
+// Suffix sorting (zsd/Zsx6Sort.hx) is ported from zsx.c and is written after
+// sais-lite, under the MIT License terms above:
+// 
+// Copyright (c) 2008-2010 Yuta Mori All Rights Reserved.
 
 
 // ----- Haxe generated file: Array.cs -----
@@ -3565,7 +3570,7 @@ public class Zsd : global::haxe.lang.HxObject {
 			global::haxe.io.Bytes container = global::zsd.ZsdContainer.pack(archive);
 			#line 46 "/home/runner/workspace/Zsd.hx"
 			int chunkLimit = ( (( global::haxe.lang.Runtime.toString(global::haxe.lang.Runtime.getField(global::haxe.lang.Runtime.getField(parsed, "options", 1610494814, true), "provider", 590999857, true)) == "shortio" )) ? (1450) : (1900) );
-			global::System.Console.WriteLine(((object) (global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat("Uploading ZSX3 v1: ", global::haxe.lang.Runtime.toString(container.length)), " compressed bytes in <= "), global::haxe.lang.Runtime.toString(chunkLimit)), "-byte chunks...")) ));
+			global::System.Console.WriteLine(((object) (global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat("Uploading ZSX3 v2: ", global::haxe.lang.Runtime.toString(container.length)), " compressed bytes in <= "), global::haxe.lang.Runtime.toString(chunkLimit)), "-byte chunks...")) ));
 			#line 48 "/home/runner/workspace/Zsd.hx"
 			string id = protocol.upload(container);
 			string envDomain = global::System.Environment.GetEnvironmentVariable(((string) ("SHORT_IO_DOMAIN") ));
@@ -3830,7 +3835,7 @@ public class Zsd : global::haxe.lang.HxObject {
 			
 			
 			#line 157 "/home/runner/workspace/Zsd.hx"
-			global::System.Console.WriteLine(((object) (global::haxe.lang.Runtime.concat("Wrote ZSX3 v1 archive: ", output)) ));
+			global::System.Console.WriteLine(((object) (global::haxe.lang.Runtime.concat("Wrote ZSX3 v2 archive: ", output)) ));
 		}
 		#line default
 	}
@@ -4120,7 +4125,7 @@ public class Zsd : global::haxe.lang.HxObject {
 	
 	public static string usage() {
 		#line 250 "/home/runner/workspace/Zsd.hx"
-		return global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat("ZSD - compressed tiny-URL archive transport\n\n", "Usage:\n"), "  zsd upload [NETWORK OPTIONS] <file|folder|wildcard>...\n"), "  zsd get [NETWORK OPTIONS] [--output DIR] [--force] SHORT_ID\n"), "  zsd pack --output FILE.zsd [--force] <file|folder|wildcard>...\n"), "  zsd unpack [--output DIR] [--force] FILE.zsd\n\n"), "pack/upload write ZSX3 v1: all files in one tar-like ZSDP v1 stream,\n"), "then one ZSL1 compression pass (not POSIX tar or native ZSX2).\n"), "get/unpack verify ZSX3 v1 or legacy ZSDC v1 fully before extraction.\n\n"), "NETWORK OPTIONS: --provider legacy|shortio  --domain HOST\n"), "                 --endpoint URL  --timeout-ms N  --retries N  --pace-ms N\n\n"), "Defaults: Short.io on pex.s.gy; get extracts into the CURRENT directory.\n"), "Examples: zsd upload file1 folder2    zsd get et56g4\n"), "Set SHORT_IO_API_KEY securely in the runtime environment for upload/get.\n"), "Domain priority for bare IDs/uploads: --domain > SHORT_IO_DOMAIN > pex.s.gy.\n"), "Full zsd-sio-v1:HOST:PATH references use HOST, ignoring env/default domain;\n"), "a conflicting explicit --domain fails. Custom-domain uploads print full refs.\n"), "Bare legacy IDs need --provider legacy (is.gd). Old full refs still work.\n"), "Existing unrelated files are retained; overwrites require --force.\n"), "Carrier URLs: https://pex.wf/# + standard Base64 (including +, /, and =).\n"), "The carrier host is NOT the configured Short.io shortening domain.\n"), "Batches contain up to 1000 chunk URLs; bulk calls have a 3000ms gate,\n"), "lookups a separate 100ms gate. Retry-After delays both endpoints.\n"), "--timeout-ms bounds the total Short.io request, including slow body reads.\n"), "URLs are limited to 2048 bytes by this client; chunks are <=1450 bytes.\n"), "Failed uploads print no root; rerunning identical input reuses stable paths.\n"), "Short.io get needs the same runtime credential; domain is in the reference.\n\n"), "Uploads are public and non-durable; never upload secrets or your only backup.\n"), "Invoking upload is consent; no prompt or --allow-public-upload is required\n"), "(the old flag is accepted for compatibility). Short.io uses api.short.io;\n"), "--endpoint can select an HTTP loopback mock for tests.\n"), "Only new ZSD versioned entries are accepted; legacy csdownload entries are\n"), "never guessed or silently interpreted.");
+		return global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat("ZSD - compressed tiny-URL archive transport\n\n", "Usage:\n"), "  zsd upload [NETWORK OPTIONS] <file|folder|wildcard>...\n"), "  zsd get [NETWORK OPTIONS] [--output DIR] [--force] SHORT_ID\n"), "  zsd pack --output FILE.zsd [--force] <file|folder|wildcard>...\n"), "  zsd unpack [--output DIR] [--force] FILE.zsd\n\n"), "pack/upload write ZSX3 v2: all files in one tar-like ZSDP v1 stream,\n"), "then compressed by zsx.c blocks (not POSIX tar).\n"), "get/unpack verify ZSX3 v2, v1 or legacy ZSDC v1 fully before extraction.\n\n"), "NETWORK OPTIONS: --provider legacy|shortio  --domain HOST\n"), "                 --endpoint URL  --timeout-ms N  --retries N  --pace-ms N\n\n"), "Defaults: Short.io on pex.s.gy; get extracts into the CURRENT directory.\n"), "Examples: zsd upload file1 folder2    zsd get et56g4\n"), "Set SHORT_IO_API_KEY securely in the runtime environment for upload/get.\n"), "Domain priority for bare IDs/uploads: --domain > SHORT_IO_DOMAIN > pex.s.gy.\n"), "Full zsd-sio-v1:HOST:PATH references use HOST, ignoring env/default domain;\n"), "a conflicting explicit --domain fails. Custom-domain uploads print full refs.\n"), "Bare legacy IDs need --provider legacy (is.gd). Old full refs still work.\n"), "Existing unrelated files are retained; overwrites require --force.\n"), "Carrier URLs: https://pex.wf/# + standard Base64 (including +, /, and =).\n"), "The carrier host is NOT the configured Short.io shortening domain.\n"), "Batches contain up to 1000 chunk URLs; bulk calls have a 3000ms gate,\n"), "lookups a separate 100ms gate. Retry-After delays both endpoints.\n"), "--timeout-ms bounds the total Short.io request, including slow body reads.\n"), "URLs are limited to 2048 bytes by this client; chunks are <=1450 bytes.\n"), "Failed uploads print no root; rerunning identical input reuses stable paths.\n"), "Short.io get needs the same runtime credential; domain is in the reference.\n\n"), "Uploads are public and non-durable; never upload secrets or your only backup.\n"), "Invoking upload is consent; no prompt or --allow-public-upload is required\n"), "(the old flag is accepted for compatibility). Short.io uses api.short.io;\n"), "--endpoint can select an HTTP loopback mock for tests.\n"), "Only new ZSD versioned entries are accepted; legacy csdownload entries are\n"), "never guessed or silently interpreted.");
 	}
 	#line default
 	
@@ -4145,144 +4150,6 @@ public class ZsxLatest : global::haxe.lang.HxObject {
 	#line default
 	
 	protected static void __hx_ctor__ZsxLatest(global::ZsxLatest __hx_this) {
-	}
-	
-	
-	public static global::haxe.io.Bytes encode(global::haxe.io.Bytes data) {
-		unchecked {
-			#line 21 "/home/runner/workspace/ZsxLatest.hx"
-			if (( data == null )) {
-				#line 21 "/home/runner/workspace/ZsxLatest.hx"
-				global::ZsxLatest.fail("null input");
-			}
-			
-			#line 22 "/home/runner/workspace/ZsxLatest.hx"
-			if (( data.length > 268435456 )) {
-				#line 22 "/home/runner/workspace/ZsxLatest.hx"
-				global::ZsxLatest.fail("input exceeds 256 MiB limit");
-			}
-			
-			#line 23 "/home/runner/workspace/ZsxLatest.hx"
-			int count = ( (( data.length == 0 )) ? (0) : (( (( ( data.length + 12582912 ) - 1 )) / 12582912 )) );
-			global::Array<object> chunks = new global::Array<object>();
-			#line 25 "/home/runner/workspace/ZsxLatest.hx"
-			double total = ((double) (( 16 + ( count * 4 ) )) );
-			int at = 0;
-			#line 27 "/home/runner/workspace/ZsxLatest.hx"
-			{
-				#line 27 "/home/runner/workspace/ZsxLatest.hx"
-				int _g = 0;
-				#line 27 "/home/runner/workspace/ZsxLatest.hx"
-				int _g1 = count;
-				#line 27 "/home/runner/workspace/ZsxLatest.hx"
-				while (( _g < _g1 )) {
-					#line 27 "/home/runner/workspace/ZsxLatest.hx"
-					int _ = _g++;
-					int length = ( data.length - at );
-					#line 29 "/home/runner/workspace/ZsxLatest.hx"
-					if (( length > 12582912 )) {
-						#line 29 "/home/runner/workspace/ZsxLatest.hx"
-						length = 12582912;
-					}
-					
-					#line 30 "/home/runner/workspace/ZsxLatest.hx"
-					global::haxe.io.Bytes chunk = global::ZsxLatest.encodeChunk(data.sub(at, length));
-					chunks.push(chunk);
-					#line 32 "/home/runner/workspace/ZsxLatest.hx"
-					total += ((double) (chunk.length) );
-					if (( total > 2147483647 )) {
-						#line 33 "/home/runner/workspace/ZsxLatest.hx"
-						global::ZsxLatest.fail("encoded archive exceeds supported size");
-					}
-					
-					#line 34 "/home/runner/workspace/ZsxLatest.hx"
-					at += length;
-				}
-				
-			}
-			
-			#line 36 "/home/runner/workspace/ZsxLatest.hx"
-			global::haxe.io.Bytes @out = global::haxe.io.Bytes.alloc(((int) (total) ));
-			@out.b[0] = ((byte) (90) );
-			@out.b[1] = ((byte) (83) );
-			#line 38 "/home/runner/workspace/ZsxLatest.hx"
-			@out.b[2] = ((byte) (76) );
-			#line 38 "/home/runner/workspace/ZsxLatest.hx"
-			@out.b[3] = ((byte) (49) );
-			{
-				#line 39 "/home/runner/workspace/ZsxLatest.hx"
-				int @value = data.length;
-				#line 39 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[4] = ((byte) (@value) );
-				#line 39 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[5] = ((byte) (((int) (( ((uint) (@value) ) >> 8 )) )) );
-				#line 39 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[6] = ((byte) (((int) (( ((uint) (@value) ) >> 16 )) )) );
-				#line 39 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[7] = ((byte) (((int) (( ((uint) (@value) ) >> 24 )) )) );
-			}
-			
-			#line 40 "/home/runner/workspace/ZsxLatest.hx"
-			{
-				#line 40 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[8] = ((byte) (count) );
-				#line 40 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[9] = ((byte) (((int) (( ((uint) (count) ) >> 8 )) )) );
-				#line 40 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[10] = ((byte) (((int) (( ((uint) (count) ) >> 16 )) )) );
-				#line 40 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[11] = ((byte) (((int) (( ((uint) (count) ) >> 24 )) )) );
-			}
-			
-			#line 41 "/home/runner/workspace/ZsxLatest.hx"
-			{
-				#line 41 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[12] = ((byte) (0) );
-				#line 41 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[13] = ((byte) (0) );
-				#line 41 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[14] = ((byte) (0) );
-				#line 41 "/home/runner/workspace/ZsxLatest.hx"
-				@out.b[15] = ((byte) (0) );
-			}
-			
-			#line 42 "/home/runner/workspace/ZsxLatest.hx"
-			at = 16;
-			{
-				#line 43 "/home/runner/workspace/ZsxLatest.hx"
-				int _g2 = 0;
-				#line 43 "/home/runner/workspace/ZsxLatest.hx"
-				while (( _g2 < chunks.length )) {
-					#line 43 "/home/runner/workspace/ZsxLatest.hx"
-					global::haxe.io.Bytes chunk1 = ((global::haxe.io.Bytes) (chunks[_g2]) );
-					#line 43 "/home/runner/workspace/ZsxLatest.hx"
-					 ++ _g2;
-					{
-						#line 44 "/home/runner/workspace/ZsxLatest.hx"
-						int value1 = chunk1.length;
-						#line 44 "/home/runner/workspace/ZsxLatest.hx"
-						@out.b[at] = ((byte) (value1) );
-						#line 44 "/home/runner/workspace/ZsxLatest.hx"
-						@out.b[( at + 1 )] = ((byte) (((int) (( ((uint) (value1) ) >> 8 )) )) );
-						#line 44 "/home/runner/workspace/ZsxLatest.hx"
-						@out.b[( at + 2 )] = ((byte) (((int) (( ((uint) (value1) ) >> 16 )) )) );
-						#line 44 "/home/runner/workspace/ZsxLatest.hx"
-						@out.b[( at + 3 )] = ((byte) (((int) (( ((uint) (value1) ) >> 24 )) )) );
-					}
-					
-					#line 45 "/home/runner/workspace/ZsxLatest.hx"
-					at += 4;
-					@out.blit(at, chunk1, 0, chunk1.length);
-					#line 47 "/home/runner/workspace/ZsxLatest.hx"
-					at += chunk1.length;
-				}
-				
-			}
-			
-			#line 49 "/home/runner/workspace/ZsxLatest.hx"
-			return @out;
-		}
-		#line default
 	}
 	
 	
@@ -4314,47 +4181,6 @@ public class ZsxLatest : global::haxe.lang.HxObject {
 			
 			#line 64 "/home/runner/workspace/ZsxLatest.hx"
 			return global::ZsxLatest.decodeNativeFramed(data);
-		}
-		#line default
-	}
-	
-	
-	public static global::haxe.io.Bytes encodeChunk(global::haxe.io.Bytes data) {
-		unchecked {
-			#line 72 "/home/runner/workspace/ZsxLatest.hx"
-			if (( data == null )) {
-				#line 72 "/home/runner/workspace/ZsxLatest.hx"
-				global::ZsxLatest.fail("null chunk");
-			}
-			
-			#line 73 "/home/runner/workspace/ZsxLatest.hx"
-			if (( data.length > 12582912 )) {
-				#line 73 "/home/runner/workspace/ZsxLatest.hx"
-				global::ZsxLatest.fail("chunk exceeds 12 MiB");
-			}
-			
-			#line 74 "/home/runner/workspace/ZsxLatest.hx"
-			if (( data.length == 0 )) {
-				#line 74 "/home/runner/workspace/ZsxLatest.hx"
-				return global::ZsxLatest.makeChunk(0, data, -1);
-			}
-			
-			#line 75 "/home/runner/workspace/ZsxLatest.hx"
-			global::_ZsxLatest.LatestEncoder encoder = new global::_ZsxLatest.LatestEncoder();
-			int literals = global::ZsxLatest.encodePredict(data, encoder);
-			#line 77 "/home/runner/workspace/ZsxLatest.hx"
-			encoder.flush();
-			global::haxe.io.Bytes payload = encoder.finish();
-			#line 79 "/home/runner/workspace/ZsxLatest.hx"
-			if (( payload.length >= data.length )) {
-				#line 79 "/home/runner/workspace/ZsxLatest.hx"
-				return global::ZsxLatest.makeChunk(data.length, data, -1);
-			}
-			else {
-				#line 80 "/home/runner/workspace/ZsxLatest.hx"
-				return global::ZsxLatest.makeChunk(data.length, payload, literals);
-			}
-			
 		}
 		#line default
 	}
@@ -4637,254 +4463,6 @@ public class ZsxLatest : global::haxe.lang.HxObject {
 	}
 	#line default
 	
-	public static int encodePredict(global::haxe.io.Bytes data, global::_ZsxLatest.LatestEncoder rc) {
-		unchecked {
-			#line 176 "/home/runner/workspace/ZsxLatest.hx"
-			global::Array<int> counts = new global::Array<int>();
-			global::Array<int> values = new global::Array<int>();
-			#line 178 "/home/runner/workspace/ZsxLatest.hx"
-			global::_ZsxLatest.Bytes16 index = new global::_ZsxLatest.Bytes16(((int) (65536) ), default(global::haxe.lang.Null<int>));
-			{
-				#line 179 "/home/runner/workspace/ZsxLatest.hx"
-				int _g = 0;
-				#line 179 "/home/runner/workspace/ZsxLatest.hx"
-				while (( _g < 65536 )) {
-					#line 179 "/home/runner/workspace/ZsxLatest.hx"
-					int i = _g++;
-					counts[i] = 0;
-					#line 181 "/home/runner/workspace/ZsxLatest.hx"
-					values[i] = i;
-				}
-				
-			}
-			
-			#line 183 "/home/runner/workspace/ZsxLatest.hx"
-			int pairs = ( data.length >> 1 );
-			{
-				#line 184 "/home/runner/workspace/ZsxLatest.hx"
-				int _g1 = 0;
-				#line 184 "/home/runner/workspace/ZsxLatest.hx"
-				int _g2 = pairs;
-				#line 184 "/home/runner/workspace/ZsxLatest.hx"
-				while (( _g1 < _g2 )) {
-					#line 184 "/home/runner/workspace/ZsxLatest.hx"
-					int i1 = _g1++;
-					int at = ( i1 << 1 );
-					#line 186 "/home/runner/workspace/ZsxLatest.hx"
-					int word = ( ((int) (data.b[at]) ) | ( ((int) (data.b[( at + 1 )]) ) << 8 ) );
-					counts[word]++;
-				}
-				
-			}
-			
-			#line 189 "/home/runner/workspace/ZsxLatest.hx"
-			global::ZsxLatest.quicksort(values, counts, 0, 65536);
-			int ranked = 0;
-			#line 191 "/home/runner/workspace/ZsxLatest.hx"
-			while (( ( ranked < 255 ) && ( counts[values[ranked]] >= 10 ) )) {
-				#line 191 "/home/runner/workspace/ZsxLatest.hx"
-				 ++ ranked;
-			}
-			
-			#line 192 "/home/runner/workspace/ZsxLatest.hx"
-			rc.codeDirect(ranked, 8);
-			{
-				#line 193 "/home/runner/workspace/ZsxLatest.hx"
-				int _g3 = 0;
-				#line 193 "/home/runner/workspace/ZsxLatest.hx"
-				int _g4 = ranked;
-				#line 193 "/home/runner/workspace/ZsxLatest.hx"
-				while (( _g3 < _g4 )) {
-					#line 193 "/home/runner/workspace/ZsxLatest.hx"
-					int i2 = _g3++;
-					int word1 = values[i2];
-					#line 195 "/home/runner/workspace/ZsxLatest.hx"
-					rc.codeDirect(word1, 16);
-					{
-						#line 196 "/home/runner/workspace/ZsxLatest.hx"
-						int @value = ( i2 + 1 );
-						#line 196 "/home/runner/workspace/ZsxLatest.hx"
-						index.data.b[( word1 << 1 )] = ((byte) (@value) );
-						#line 196 "/home/runner/workspace/ZsxLatest.hx"
-						index.data.b[( (( word1 << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (@value) ) >> 8 )) )) );
-					}
-					
-				}
-				
-			}
-			
-			#line 199 "/home/runner/workspace/ZsxLatest.hx"
-			global::_ZsxLatest.LatestModels model = new global::_ZsxLatest.LatestModels();
-			int previous2 = 0;
-			#line 201 "/home/runner/workspace/ZsxLatest.hx"
-			int previous = 0;
-			int token = 0;
-			#line 203 "/home/runner/workspace/ZsxLatest.hx"
-			int wasIndex = 0;
-			int literals = 0;
-			#line 205 "/home/runner/workspace/ZsxLatest.hx"
-			int pos = 0;
-			while (( pos < data.length )) {
-				#line 207 "/home/runner/workspace/ZsxLatest.hx"
-				int first = ((int) (data.b[pos++]) );
-				int isIndex = 0;
-				#line 209 "/home/runner/workspace/ZsxLatest.hx"
-				if (( pos < data.length )) {
-					#line 210 "/home/runner/workspace/ZsxLatest.hx"
-					int word2 = ( first | ( ((int) (data.b[pos]) ) << 8 ) );
-					int rank = ( ((int) (index.data.b[( word2 << 1 )]) ) | ( ((int) (index.data.b[( (( word2 << 1 )) + 1 )]) ) << 8 ) );
-					#line 212 "/home/runner/workspace/ZsxLatest.hx"
-					if (( rank != 0 )) {
-						#line 213 "/home/runner/workspace/ZsxLatest.hx"
-						first = rank;
-						isIndex = 1;
-						#line 215 "/home/runner/workspace/ZsxLatest.hx"
-						 ++ pos;
-					}
-					
-				}
-				
-				#line 218 "/home/runner/workspace/ZsxLatest.hx"
-				rc.codeBit(model.pack, ( ( token * 2 ) + wasIndex ), isIndex);
-				wasIndex = isIndex;
-				#line 220 "/home/runner/workspace/ZsxLatest.hx"
-				int h3 = ((int) (( global::ZsxLatest.mulU32(( ( ( previous2 * 65536.0 ) + ( previous * 256.0 ) ) + token ), 2654435761.0) / 256.0 )) );
-				int top = 0;
-				#line 222 "/home/runner/workspace/ZsxLatest.hx"
-				int hitAt = ( (( previous << 8 )) + token );
-				global::_ZsxLatest.Bytes16 _this = model.most;
-				if (( (( ((int) (_this.data.b[( h3 << 1 )]) ) | ( ((int) (_this.data.b[( (( h3 << 1 )) + 1 )]) ) << 8 ) )) != 0 )) {
-					#line 224 "/home/runner/workspace/ZsxLatest.hx"
-					global::_ZsxLatest.Bytes16 _this1 = model.most;
-					#line 224 "/home/runner/workspace/ZsxLatest.hx"
-					top = ( (( ( (( ((int) (_this1.data.b[( h3 << 1 )]) ) | ( ((int) (_this1.data.b[( (( h3 << 1 )) + 1 )]) ) << 8 ) )) - 1 ) == first )) ? (1) : (0) );
-					global::_ZsxLatest.Bytes16 _this2 = model.tops;
-					if (( (( ((int) (_this2.data.b[( hitAt << 1 )]) ) | ( ((int) (_this2.data.b[( (( hitAt << 1 )) + 1 )]) ) << 8 ) )) == 0 )) {
-						#line 225 "/home/runner/workspace/ZsxLatest.hx"
-						global::_ZsxLatest.Bytes16 _this3 = model.tops;
-						#line 225 "/home/runner/workspace/ZsxLatest.hx"
-						global::_ZsxLatest.Bytes16 _this4 = model.tip;
-						#line 225 "/home/runner/workspace/ZsxLatest.hx"
-						int value1 = ( ((int) (_this4.data.b[( token << 1 )]) ) | ( ((int) (_this4.data.b[( (( token << 1 )) + 1 )]) ) << 8 ) );
-						#line 225 "/home/runner/workspace/ZsxLatest.hx"
-						_this3.data.b[( hitAt << 1 )] = ((byte) (value1) );
-						#line 225 "/home/runner/workspace/ZsxLatest.hx"
-						_this3.data.b[( (( hitAt << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value1) ) >> 8 )) )) );
-					}
-					
-					#line 226 "/home/runner/workspace/ZsxLatest.hx"
-					rc.codeBit(model.tops, hitAt, top);
-					{
-						#line 227 "/home/runner/workspace/ZsxLatest.hx"
-						global::_ZsxLatest.Bytes16 values1 = model.tip;
-						#line 227 "/home/runner/workspace/ZsxLatest.hx"
-						int p = ( ((int) (values1.data.b[( token << 1 )]) ) | ( ((int) (values1.data.b[( (( token << 1 )) + 1 )]) ) << 8 ) );
-						#line 227 "/home/runner/workspace/ZsxLatest.hx"
-						{
-							#line 227 "/home/runner/workspace/ZsxLatest.hx"
-							int value2 = ( (( top == 0 )) ? (( p + (( ( 2048 - p ) >> 4 )) )) : (( p - (( p >> 4 )) )) );
-							#line 227 "/home/runner/workspace/ZsxLatest.hx"
-							values1.data.b[( token << 1 )] = ((byte) (value2) );
-							#line 227 "/home/runner/workspace/ZsxLatest.hx"
-							values1.data.b[( (( token << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value2) ) >> 8 )) )) );
-						}
-						
-					}
-					
-				}
-				
-				#line 229 "/home/runner/workspace/ZsxLatest.hx"
-				if (( top == 0 )) {
-					#line 230 "/home/runner/workspace/ZsxLatest.hx"
-					int hit = 0;
-					global::_ZsxLatest.Bytes16 _this5 = model.predicted;
-					if (( (( ((int) (_this5.data.b[( hitAt << 1 )]) ) | ( ((int) (_this5.data.b[( (( hitAt << 1 )) + 1 )]) ) << 8 ) )) != 0 )) {
-						#line 232 "/home/runner/workspace/ZsxLatest.hx"
-						global::_ZsxLatest.Bytes16 _this6 = model.predicted;
-						#line 232 "/home/runner/workspace/ZsxLatest.hx"
-						hit = ( (( ( (( ((int) (_this6.data.b[( hitAt << 1 )]) ) | ( ((int) (_this6.data.b[( (( hitAt << 1 )) + 1 )]) ) << 8 ) )) - 1 ) == first )) ? (1) : (0) );
-						global::_ZsxLatest.Bytes16 _this7 = model.hits;
-						if (( (( ((int) (_this7.data.b[( hitAt << 1 )]) ) | ( ((int) (_this7.data.b[( (( hitAt << 1 )) + 1 )]) ) << 8 ) )) == 0 )) {
-							#line 233 "/home/runner/workspace/ZsxLatest.hx"
-							global::_ZsxLatest.Bytes16 _this8 = model.hits;
-							#line 233 "/home/runner/workspace/ZsxLatest.hx"
-							global::_ZsxLatest.Bytes16 _this9 = model.hint;
-							#line 233 "/home/runner/workspace/ZsxLatest.hx"
-							int value3 = ( ((int) (_this9.data.b[( token << 1 )]) ) | ( ((int) (_this9.data.b[( (( token << 1 )) + 1 )]) ) << 8 ) );
-							#line 233 "/home/runner/workspace/ZsxLatest.hx"
-							_this8.data.b[( hitAt << 1 )] = ((byte) (value3) );
-							#line 233 "/home/runner/workspace/ZsxLatest.hx"
-							_this8.data.b[( (( hitAt << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value3) ) >> 8 )) )) );
-						}
-						
-						#line 234 "/home/runner/workspace/ZsxLatest.hx"
-						rc.codeBit(model.hits, hitAt, hit);
-						{
-							#line 235 "/home/runner/workspace/ZsxLatest.hx"
-							global::_ZsxLatest.Bytes16 values2 = model.hint;
-							#line 235 "/home/runner/workspace/ZsxLatest.hx"
-							int p1 = ( ((int) (values2.data.b[( token << 1 )]) ) | ( ((int) (values2.data.b[( (( token << 1 )) + 1 )]) ) << 8 ) );
-							#line 235 "/home/runner/workspace/ZsxLatest.hx"
-							{
-								#line 235 "/home/runner/workspace/ZsxLatest.hx"
-								int value4 = ( (( hit == 0 )) ? (( p1 + (( ( 2048 - p1 ) >> 4 )) )) : (( p1 - (( p1 >> 4 )) )) );
-								#line 235 "/home/runner/workspace/ZsxLatest.hx"
-								values2.data.b[( token << 1 )] = ((byte) (value4) );
-								#line 235 "/home/runner/workspace/ZsxLatest.hx"
-								values2.data.b[( (( token << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value4) ) >> 8 )) )) );
-							}
-							
-						}
-						
-					}
-					
-					#line 237 "/home/runner/workspace/ZsxLatest.hx"
-					if (( hit == 0 )) {
-						#line 238 "/home/runner/workspace/ZsxLatest.hx"
-						rc.codeByte(model.deep, ( hitAt << 8 ), model.miss, ( token << 8 ), first);
-						 ++ literals;
-					}
-					
-				}
-				
-				#line 242 "/home/runner/workspace/ZsxLatest.hx"
-				{
-					#line 242 "/home/runner/workspace/ZsxLatest.hx"
-					global::_ZsxLatest.Bytes16 _this10 = model.predicted;
-					#line 242 "/home/runner/workspace/ZsxLatest.hx"
-					int value5 = ( first + 1 );
-					#line 242 "/home/runner/workspace/ZsxLatest.hx"
-					_this10.data.b[( hitAt << 1 )] = ((byte) (value5) );
-					#line 242 "/home/runner/workspace/ZsxLatest.hx"
-					_this10.data.b[( (( hitAt << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value5) ) >> 8 )) )) );
-				}
-				
-				#line 243 "/home/runner/workspace/ZsxLatest.hx"
-				{
-					#line 243 "/home/runner/workspace/ZsxLatest.hx"
-					global::_ZsxLatest.Bytes16 _this11 = model.most;
-					#line 243 "/home/runner/workspace/ZsxLatest.hx"
-					int value6 = ( first + 1 );
-					#line 243 "/home/runner/workspace/ZsxLatest.hx"
-					_this11.data.b[( h3 << 1 )] = ((byte) (value6) );
-					#line 243 "/home/runner/workspace/ZsxLatest.hx"
-					_this11.data.b[( (( h3 << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value6) ) >> 8 )) )) );
-				}
-				
-				#line 244 "/home/runner/workspace/ZsxLatest.hx"
-				previous2 = previous;
-				previous = token;
-				#line 246 "/home/runner/workspace/ZsxLatest.hx"
-				token = first;
-			}
-			
-			#line 248 "/home/runner/workspace/ZsxLatest.hx"
-			return literals;
-		}
-		#line default
-	}
-	
-	
 	public static global::haxe.io.Bytes decodePredict(global::haxe.io.Bytes stream, int length, int expectedLiterals) {
 		unchecked {
 			#line 252 "/home/runner/workspace/ZsxLatest.hx"
@@ -5111,68 +4689,6 @@ public class ZsxLatest : global::haxe.lang.HxObject {
 	}
 	
 	
-	public static void quicksort(global::Array<int> values, global::Array<int> counts, int start, int length) {
-		unchecked {
-			#line 313 "/home/runner/workspace/ZsxLatest.hx"
-			int @base = start;
-			int size = length;
-			#line 315 "/home/runner/workspace/ZsxLatest.hx"
-			while (( size > 1 )) {
-				#line 316 "/home/runner/workspace/ZsxLatest.hx"
-				int left = 0;
-				int right = ( size - 1 );
-				#line 318 "/home/runner/workspace/ZsxLatest.hx"
-				int pivot = counts[values[( @base + (( size >> 1 )) )]];
-				while (( left <= right )) {
-					#line 320 "/home/runner/workspace/ZsxLatest.hx"
-					while (( counts[values[( @base + left )]] > pivot )) {
-						#line 320 "/home/runner/workspace/ZsxLatest.hx"
-						 ++ left;
-					}
-					
-					#line 321 "/home/runner/workspace/ZsxLatest.hx"
-					while (( counts[values[( @base + right )]] < pivot )) {
-						#line 321 "/home/runner/workspace/ZsxLatest.hx"
-						 -- right;
-					}
-					
-					#line 322 "/home/runner/workspace/ZsxLatest.hx"
-					if (( left > right )) {
-						#line 322 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					#line 323 "/home/runner/workspace/ZsxLatest.hx"
-					int temp = values[( @base + left )];
-					values[( @base + left )] = values[( @base + right )];
-					#line 325 "/home/runner/workspace/ZsxLatest.hx"
-					values[( @base + right )] = temp;
-					 ++ left;
-					#line 327 "/home/runner/workspace/ZsxLatest.hx"
-					 -- right;
-				}
-				
-				#line 329 "/home/runner/workspace/ZsxLatest.hx"
-				if (( ( right + 1 ) < ( size - left ) )) {
-					#line 330 "/home/runner/workspace/ZsxLatest.hx"
-					global::ZsxLatest.quicksort(values, counts, @base, ( right + 1 ));
-					@base += left;
-					#line 332 "/home/runner/workspace/ZsxLatest.hx"
-					size -= left;
-				}
-				else {
-					#line 334 "/home/runner/workspace/ZsxLatest.hx"
-					global::ZsxLatest.quicksort(values, counts, ( @base + left ), ( size - left ));
-					size = ( right + 1 );
-				}
-				
-			}
-			
-		}
-		#line default
-	}
-	
-	
 	public static double mulU32(double a, double b) {
 		#line 347 "/home/runner/workspace/ZsxLatest.hx"
 		double al = ( a % 65536.0 );
@@ -5184,60 +4700,6 @@ public class ZsxLatest : global::haxe.lang.HxObject {
 		return ( (( ( al * bl ) + ( ( (( ( ah * bl ) + ( al * bh ) )) % 65536.0 ) * 65536.0 ) )) % 4294967296.0 );
 	}
 	#line default
-	
-	public static global::haxe.io.Bytes makeChunk(int length, global::haxe.io.Bytes payload, int literals) {
-		unchecked {
-			#line 371 "/home/runner/workspace/ZsxLatest.hx"
-			global::haxe.io.Bytes chunk = global::haxe.io.Bytes.alloc(( 12 + payload.length ));
-			{
-				#line 372 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[0] = ((byte) (length) );
-				#line 372 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[1] = ((byte) (((int) (( ((uint) (length) ) >> 8 )) )) );
-				#line 372 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[2] = ((byte) (((int) (( ((uint) (length) ) >> 16 )) )) );
-				#line 372 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[3] = ((byte) (((int) (( ((uint) (length) ) >> 24 )) )) );
-			}
-			
-			#line 373 "/home/runner/workspace/ZsxLatest.hx"
-			{
-				#line 373 "/home/runner/workspace/ZsxLatest.hx"
-				int @value = payload.length;
-				#line 373 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[4] = ((byte) (@value) );
-				#line 373 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[5] = ((byte) (((int) (( ((uint) (@value) ) >> 8 )) )) );
-				#line 373 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[6] = ((byte) (((int) (( ((uint) (@value) ) >> 16 )) )) );
-				#line 373 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[7] = ((byte) (((int) (( ((uint) (@value) ) >> 24 )) )) );
-			}
-			
-			#line 374 "/home/runner/workspace/ZsxLatest.hx"
-			{
-				#line 374 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[8] = ((byte) (literals) );
-				#line 374 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[9] = ((byte) (((int) (( ((uint) (literals) ) >> 8 )) )) );
-				#line 374 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[10] = ((byte) (((int) (( ((uint) (literals) ) >> 16 )) )) );
-				#line 374 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.b[11] = ((byte) (((int) (( ((uint) (literals) ) >> 24 )) )) );
-			}
-			
-			#line 375 "/home/runner/workspace/ZsxLatest.hx"
-			if (( payload.length != 0 )) {
-				#line 375 "/home/runner/workspace/ZsxLatest.hx"
-				chunk.blit(12, payload, 0, payload.length);
-			}
-			
-			#line 376 "/home/runner/workspace/ZsxLatest.hx"
-			return chunk;
-		}
-		#line default
-	}
-	
 	
 	public static object fail(string message) {
 		#line 404 "/home/runner/workspace/ZsxLatest.hx"
@@ -5621,607 +5083,6 @@ namespace _ZsxLatest {
 			#line 421 "/home/runner/workspace/ZsxLatest.hx"
 			baseArr.push("predicted");
 			#line 421 "/home/runner/workspace/ZsxLatest.hx"
-			base.__hx_getFields(baseArr);
-		}
-		#line default
-		
-	}
-}
-
-
-
-#pragma warning disable 109, 114, 219, 429, 168, 162
-namespace _ZsxLatest {
-	public class LatestEncoder : global::haxe.lang.HxObject {
-		
-		public LatestEncoder(global::haxe.lang.EmptyObject empty) {
-		}
-		
-		
-		public LatestEncoder() {
-			#line 440 "/home/runner/workspace/ZsxLatest.hx"
-			global::_ZsxLatest.LatestEncoder.__hx_ctor__ZsxLatest_LatestEncoder(this);
-		}
-		#line default
-		
-		protected static void __hx_ctor__ZsxLatest_LatestEncoder(global::_ZsxLatest.LatestEncoder __hx_this) {
-			unchecked {
-				#line 439 "/home/runner/workspace/ZsxLatest.hx"
-				__hx_this.@out = new global::haxe.io.BytesBuffer();
-				#line 438 "/home/runner/workspace/ZsxLatest.hx"
-				__hx_this.pending = 1;
-				#line 437 "/home/runner/workspace/ZsxLatest.hx"
-				__hx_this.cache = 0;
-				#line 436 "/home/runner/workspace/ZsxLatest.hx"
-				__hx_this.range = -1;
-				#line 435 "/home/runner/workspace/ZsxLatest.hx"
-				__hx_this.low = 0;
-				#line 440 "/home/runner/workspace/ZsxLatest.hx"
-				{
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public double low;
-		
-		public int range;
-		
-		public int cache;
-		
-		public int pending;
-		
-		public global::haxe.io.BytesBuffer @out;
-		
-		public virtual void codeBit(global::_ZsxLatest.Bytes16 probabilities, int at, int bit) {
-			unchecked {
-				#line 442 "/home/runner/workspace/ZsxLatest.hx"
-				int @value = this.range;
-				#line 442 "/home/runner/workspace/ZsxLatest.hx"
-				double value1 = ((double) (( ((int) (global::System.Math.Floor(((double) (( (( (( @value < 0 )) ? (( @value + 4294967296.0 )) : (((double) (@value) )) )) / 2048.0 )) ))) ) * (( ((int) (probabilities.data.b[( at << 1 )]) ) | ( ((int) (probabilities.data.b[( (( at << 1 )) + 1 )]) ) << 8 ) )) )) );
-				#line 442 "/home/runner/workspace/ZsxLatest.hx"
-				value1 %= 4294967296.0;
-				#line 442 "/home/runner/workspace/ZsxLatest.hx"
-				int bound = ( (( value1 > 2147483647.0 )) ? (((int) (( value1 - 4294967296.0 )) )) : (((int) (value1) )) );
-				if (( bit == 0 )) {
-					#line 443 "/home/runner/workspace/ZsxLatest.hx"
-					this.range = bound;
-				}
-				else {
-					#line 445 "/home/runner/workspace/ZsxLatest.hx"
-					this.low += ( (( bound < 0 )) ? (( bound + 4294967296.0 )) : (((double) (bound) )) );
-					int value2 = this.range;
-					double value3 = ( (( (( value2 < 0 )) ? (( value2 + 4294967296.0 )) : (((double) (value2) )) )) - (( (( bound < 0 )) ? (( bound + 4294967296.0 )) : (((double) (bound) )) )) );
-					value3 %= 4294967296.0;
-					this.range = ( (( value3 > 2147483647.0 )) ? (((int) (( value3 - 4294967296.0 )) )) : (((int) (value3) )) );
-				}
-				
-				#line 448 "/home/runner/workspace/ZsxLatest.hx"
-				{
-					#line 448 "/home/runner/workspace/ZsxLatest.hx"
-					int p = ( ((int) (probabilities.data.b[( at << 1 )]) ) | ( ((int) (probabilities.data.b[( (( at << 1 )) + 1 )]) ) << 8 ) );
-					#line 448 "/home/runner/workspace/ZsxLatest.hx"
-					{
-						#line 448 "/home/runner/workspace/ZsxLatest.hx"
-						int value4 = ( (( bit == 0 )) ? (( p + (( ( 2048 - p ) >> 4 )) )) : (( p - (( p >> 4 )) )) );
-						#line 448 "/home/runner/workspace/ZsxLatest.hx"
-						probabilities.data.b[( at << 1 )] = ((byte) (value4) );
-						#line 448 "/home/runner/workspace/ZsxLatest.hx"
-						probabilities.data.b[( (( at << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value4) ) >> 8 )) )) );
-					}
-					
-				}
-				
-				#line 449 "/home/runner/workspace/ZsxLatest.hx"
-				while (true) {
-					#line 449 "/home/runner/workspace/ZsxLatest.hx"
-					int value5 = this.range;
-					#line 449 "/home/runner/workspace/ZsxLatest.hx"
-					if ( ! ((( (( (( value5 < 0 )) ? (( value5 + 4294967296.0 )) : (((double) (value5) )) )) < 16777216.0 ))) ) {
-						#line 449 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					#line 450 "/home/runner/workspace/ZsxLatest.hx"
-					int value6 = this.range;
-					#line 450 "/home/runner/workspace/ZsxLatest.hx"
-					double value7 = ( (( (( value6 < 0 )) ? (( value6 + 4294967296.0 )) : (((double) (value6) )) )) * 256.0 );
-					#line 450 "/home/runner/workspace/ZsxLatest.hx"
-					value7 %= 4294967296.0;
-					#line 450 "/home/runner/workspace/ZsxLatest.hx"
-					this.range = ( (( value7 > 2147483647.0 )) ? (((int) (( value7 - 4294967296.0 )) )) : (((int) (value7) )) );
-					this.carry();
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public virtual void codeDirect(int @value, int bits) {
-			unchecked {
-				#line 455 "/home/runner/workspace/ZsxLatest.hx"
-				int n = bits;
-				while (( n-- > 0 )) {
-					#line 457 "/home/runner/workspace/ZsxLatest.hx"
-					int value1 = this.range;
-					#line 457 "/home/runner/workspace/ZsxLatest.hx"
-					this.range = ((int) (( (( (( value1 < 0 )) ? (( value1 + 4294967296.0 )) : (((double) (value1) )) )) / 2.0 )) );
-					if (( (( ((int) (( ((uint) (@value) ) >> n )) ) & 1 )) != 0 )) {
-						#line 458 "/home/runner/workspace/ZsxLatest.hx"
-						int value2 = this.range;
-						#line 458 "/home/runner/workspace/ZsxLatest.hx"
-						this.low += ( (( value2 < 0 )) ? (( value2 + 4294967296.0 )) : (((double) (value2) )) );
-					}
-					
-					#line 459 "/home/runner/workspace/ZsxLatest.hx"
-					while (true) {
-						#line 459 "/home/runner/workspace/ZsxLatest.hx"
-						int value3 = this.range;
-						#line 459 "/home/runner/workspace/ZsxLatest.hx"
-						if ( ! ((( (( (( value3 < 0 )) ? (( value3 + 4294967296.0 )) : (((double) (value3) )) )) < 16777216.0 ))) ) {
-							#line 459 "/home/runner/workspace/ZsxLatest.hx"
-							break;
-						}
-						
-						#line 460 "/home/runner/workspace/ZsxLatest.hx"
-						int value4 = this.range;
-						#line 460 "/home/runner/workspace/ZsxLatest.hx"
-						double value5 = ( (( (( value4 < 0 )) ? (( value4 + 4294967296.0 )) : (((double) (value4) )) )) * 256.0 );
-						#line 460 "/home/runner/workspace/ZsxLatest.hx"
-						value5 %= 4294967296.0;
-						#line 460 "/home/runner/workspace/ZsxLatest.hx"
-						this.range = ( (( value5 > 2147483647.0 )) ? (((int) (( value5 - 4294967296.0 )) )) : (((int) (value5) )) );
-						this.carry();
-					}
-					
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public virtual void codeByte(global::_ZsxLatest.Bytes16 deep, int deepBase, global::_ZsxLatest.Bytes16 wide, int wideBase, int @value) {
-			unchecked {
-				#line 466 "/home/runner/workspace/ZsxLatest.hx"
-				int node = 1;
-				int bitAt = 7;
-				#line 468 "/home/runner/workspace/ZsxLatest.hx"
-				while (( bitAt >= 0 )) {
-					#line 469 "/home/runner/workspace/ZsxLatest.hx"
-					int bit = ( ((int) (( ((uint) (@value) ) >> bitAt )) ) & 1 );
-					int at = ( deepBase + node );
-					if (( (( ((int) (deep.data.b[( at << 1 )]) ) | ( ((int) (deep.data.b[( (( at << 1 )) + 1 )]) ) << 8 ) )) == 0 )) {
-						#line 470 "/home/runner/workspace/ZsxLatest.hx"
-						int at1 = ( deepBase + node );
-						#line 470 "/home/runner/workspace/ZsxLatest.hx"
-						int at2 = ( wideBase + node );
-						#line 470 "/home/runner/workspace/ZsxLatest.hx"
-						int value1 = ( ((int) (wide.data.b[( at2 << 1 )]) ) | ( ((int) (wide.data.b[( (( at2 << 1 )) + 1 )]) ) << 8 ) );
-						#line 470 "/home/runner/workspace/ZsxLatest.hx"
-						deep.data.b[( at1 << 1 )] = ((byte) (value1) );
-						#line 470 "/home/runner/workspace/ZsxLatest.hx"
-						deep.data.b[( (( at1 << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value1) ) >> 8 )) )) );
-					}
-					
-					#line 471 "/home/runner/workspace/ZsxLatest.hx"
-					this.codeBit(deep, ( deepBase + node ), bit);
-					{
-						#line 472 "/home/runner/workspace/ZsxLatest.hx"
-						int at3 = ( wideBase + node );
-						#line 472 "/home/runner/workspace/ZsxLatest.hx"
-						int p = ( ((int) (wide.data.b[( at3 << 1 )]) ) | ( ((int) (wide.data.b[( (( at3 << 1 )) + 1 )]) ) << 8 ) );
-						#line 472 "/home/runner/workspace/ZsxLatest.hx"
-						{
-							#line 472 "/home/runner/workspace/ZsxLatest.hx"
-							int value2 = ( (( bit == 0 )) ? (( p + (( ( 2048 - p ) >> 4 )) )) : (( p - (( p >> 4 )) )) );
-							#line 472 "/home/runner/workspace/ZsxLatest.hx"
-							wide.data.b[( at3 << 1 )] = ((byte) (value2) );
-							#line 472 "/home/runner/workspace/ZsxLatest.hx"
-							wide.data.b[( (( at3 << 1 )) + 1 )] = ((byte) (((int) (( ((uint) (value2) ) >> 8 )) )) );
-						}
-						
-					}
-					
-					#line 473 "/home/runner/workspace/ZsxLatest.hx"
-					node = ( (( node << 1 )) + bit );
-					 -- bitAt;
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public virtual void carry() {
-			unchecked {
-				#line 478 "/home/runner/workspace/ZsxLatest.hx"
-				int high = ((int) (((double) (((int) (global::System.Math.Floor(((double) (( this.low / 4294967296.0 )) ))) )) )) );
-				double low32 = ( this.low - ( high * 4294967296.0 ) );
-				#line 480 "/home/runner/workspace/ZsxLatest.hx"
-				if (( ( high != 0 ) || ( low32 < 4278190080.0 ) )) {
-					#line 481 "/home/runner/workspace/ZsxLatest.hx"
-					int @value = this.cache;
-					do {
-						#line 483 "/home/runner/workspace/ZsxLatest.hx"
-						( this.@out.b as global::System.IO.Stream ).WriteByte(((byte) (( ( @value + high ) & 255 )) ));
-						@value = 255;
-						#line 485 "/home/runner/workspace/ZsxLatest.hx"
-						this.pending--;
-					}
-					while (( this.pending != 0 ));
-					#line 487 "/home/runner/workspace/ZsxLatest.hx"
-					this.cache = ( ((int) (((double) (((int) (global::System.Math.Floor(((double) (( low32 / 16777216.0 )) ))) )) )) ) & 255 );
-				}
-				
-				#line 489 "/home/runner/workspace/ZsxLatest.hx"
-				this.pending++;
-				this.low = ( ( low32 * 256.0 ) % 4294967296.0 );
-			}
-			#line default
-		}
-		
-		
-		public virtual void flush() {
-			#line 492 "/home/runner/workspace/ZsxLatest.hx"
-			this.carry();
-			#line 492 "/home/runner/workspace/ZsxLatest.hx"
-			this.carry();
-			#line 492 "/home/runner/workspace/ZsxLatest.hx"
-			this.carry();
-			#line 492 "/home/runner/workspace/ZsxLatest.hx"
-			this.carry();
-			#line 492 "/home/runner/workspace/ZsxLatest.hx"
-			this.carry();
-		}
-		#line default
-		
-		public virtual global::haxe.io.Bytes finish() {
-			#line 493 "/home/runner/workspace/ZsxLatest.hx"
-			return this.@out.getBytes();
-		}
-		#line default
-		
-		public override double __hx_setField_f(string field, int hash, double @value, bool handleProperties) {
-			unchecked {
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				switch (hash) {
-					case 736925783:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.pending = ((int) (@value) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 1091869250:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.cache = ((int) (@value) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 1679795645:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.range = ((int) (@value) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 5395604:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.low = ((double) (@value) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					default:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return base.__hx_setField_f(field, hash, @value, handleProperties);
-					}
-					
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public override object __hx_setField(string field, int hash, object @value, bool handleProperties) {
-			unchecked {
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				switch (hash) {
-					case 5546126:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.@out = ((global::haxe.io.BytesBuffer) (@value) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 736925783:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.pending = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 1091869250:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.cache = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 1679795645:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.range = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					case 5395604:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.low = ((double) (global::haxe.lang.Runtime.toDouble(@value)) );
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return @value;
-					}
-					
-					
-					default:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return base.__hx_setField(field, hash, @value, handleProperties);
-					}
-					
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public override object __hx_getField(string field, int hash, bool throwErrors, bool isCheck, bool handleProperties) {
-			unchecked {
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				switch (hash) {
-					case 109002835:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "finish", 109002835)) );
-					}
-					
-					
-					case 43737796:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "flush", 43737796)) );
-					}
-					
-					
-					case 1092617435:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "carry", 1092617435)) );
-					}
-					
-					
-					case 1970640597:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "codeByte", 1970640597)) );
-					}
-					
-					
-					case 69472310:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "codeDirect", 69472310)) );
-					}
-					
-					
-					case 1299249568:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "codeBit", 1299249568)) );
-					}
-					
-					
-					case 5546126:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.@out;
-					}
-					
-					
-					case 736925783:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.pending;
-					}
-					
-					
-					case 1091869250:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.cache;
-					}
-					
-					
-					case 1679795645:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.range;
-					}
-					
-					
-					case 5395604:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.low;
-					}
-					
-					
-					default:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return base.__hx_getField(field, hash, throwErrors, isCheck, handleProperties);
-					}
-					
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public override double __hx_getField_f(string field, int hash, bool throwErrors, bool handleProperties) {
-			unchecked {
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				switch (hash) {
-					case 736925783:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((double) (this.pending) );
-					}
-					
-					
-					case 1091869250:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((double) (this.cache) );
-					}
-					
-					
-					case 1679795645:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return ((double) (this.range) );
-					}
-					
-					
-					case 5395604:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.low;
-					}
-					
-					
-					default:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return base.__hx_getField_f(field, hash, throwErrors, handleProperties);
-					}
-					
-				}
-				
-			}
-			#line default
-		}
-		
-		
-		public override object __hx_invokeField(string field, int hash, object[] dynargs) {
-			unchecked {
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				switch (hash) {
-					case 109002835:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return this.finish();
-					}
-					
-					
-					case 43737796:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.flush();
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					
-					case 1092617435:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.carry();
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					
-					case 1970640597:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.codeByte(((global::_ZsxLatest.Bytes16) (dynargs[0]) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((global::_ZsxLatest.Bytes16) (dynargs[2]) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[3])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[4])) ));
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					
-					case 69472310:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.codeDirect(((int) (global::haxe.lang.Runtime.toInt(dynargs[0])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ));
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					
-					case 1299249568:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						this.codeBit(((global::_ZsxLatest.Bytes16) (dynargs[0]) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[2])) ));
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						break;
-					}
-					
-					
-					default:
-					{
-						#line 434 "/home/runner/workspace/ZsxLatest.hx"
-						return base.__hx_invokeField(field, hash, dynargs);
-					}
-					
-				}
-				
-				#line 434 "/home/runner/workspace/ZsxLatest.hx"
-				return null;
-			}
-			#line default
-		}
-		
-		
-		public override void __hx_getFields(global::Array<string> baseArr) {
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
-			baseArr.push("out");
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
-			baseArr.push("pending");
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
-			baseArr.push("cache");
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
-			baseArr.push("range");
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
-			baseArr.push("low");
-			#line 434 "/home/runner/workspace/ZsxLatest.hx"
 			base.__hx_getFields(baseArr);
 		}
 		#line default
@@ -6939,9 +5800,9 @@ namespace haxe.lang {
 		}
 		
 		
-		protected static int[] fieldIds = new int[]{98, 102, 105, 109, 21747, 23515, 26147, 1821933, 4745537, 4899635, 4949376, 5047259, 5144726, 5194459, 5343647, 5393365, 5395604, 5442204, 5495062, 5546126, 5594513, 5594516, 5595855, 5690856, 5695307, 5741474, 5744817, 5745024, 5790526, 5792091, 5829274, 5829716, 11877703, 22835468, 42740551, 43737796, 46374763, 52644165, 57476627, 69472310, 76061764, 76853739, 78945784, 79017008, 87367608, 95523933, 100394802, 109002835, 116192081, 127488538, 142151465, 142301684, 159136996, 178991863, 207211009, 208459108, 209784577, 221637784, 234584065, 243225909, 267268858, 272953965, 274435967, 288167040, 288368849, 293985672, 298216328, 302979532, 312752480, 328878574, 334695532, 341784511, 343868310, 359333139, 376065817, 387658226, 388680308, 404153790, 407283053, 437335495, 452737314, 465747725, 480756972, 493819893, 501039929, 503625242, 520590566, 523291736, 537630174, 548571607, 572311959, 573867665, 590999857, 602687020, 610723709, 625308696, 630156697, 639780223, 640252688, 645255902, 652994848, 679246149, 701410669, 736925783, 746281503, 763408708, 784433846, 801015364, 810936873, 813914181, 828364437, 834174833, 863972113, 873850171, 874063476, 875693603, 877441228, 878103594, 887376854, 887572081, 888888222, 891617348, 893862549, 914669677, 922671056, 932127235, 942927226, 944645571, 946786476, 993950564, 995006396, 1021796563, 1033373803, 1058556349, 1067353468, 1071652316, 1086398501, 1091627025, 1091869250, 1092171829, 1092319906, 1092617435, 1102715038, 1103409453, 1103412149, 1108126720, 1113806378, 1113806382, 1114001964, 1130484237, 1149558607, 1149757285, 1151665215, 1158561159, 1158562496, 1158860648, 1169594568, 1177754921, 1181037546, 1191633396, 1203218020, 1204816148, 1214010108, 1214308483, 1214453688, 1224901875, 1225098545, 1227765365, 1228056441, 1238832007, 1246877395, 1246877401, 1246881189, 1247576961, 1247723251, 1247875546, 1251563586, 1257164128, 1258363366, 1269259028, 1271584598, 1273207865, 1278169001, 1280549057, 1280845662, 1282943179, 1291934782, 1299249568, 1313416818, 1324505717, 1348037855, 1352270080, 1352786672, 1381630732, 1395555037, 1398464674, 1402684236, 1404158544, 1431819701, 1436822557, 1450762973, 1460447810, 1461865842, 1491863655, 1491961287, 1512997393, 1532710347, 1537812987, 1547539107, 1553471416, 1576149820, 1582820999, 1610494814, 1620824029, 1621420777, 1623148745, 1639293562, 1648581351, 1670624537, 1679795645, 1693068419, 1705629508, 1711558595, 1714747136, 1723805383, 1724402127, 1763375486, 1768617329, 1825849507, 1848288594, 1848508441, 1855529837, 1886001471, 1887596712, 1895949432, 1915412854, 1916009602, 1918266581, 1924516896, 1932118984, 1937159360, 1947123633, 1963057977, 1970640597, 1981972957, 1993334542, 2020531074, 2022294396, 2025055113, 2033226649, 2036759185, 2048392659, 2054707467, 2080618635, 2082663554, 2092955078, 2113708439, 2121853752, 2126822679, 2127021138};
+		protected static int[] fieldIds = new int[]{97, 98, 99, 102, 105, 109, 110, 119, 21747, 23515, 26147, 1821933, 4745537, 4847905, 4895173, 4896973, 4899635, 4949376, 5047259, 5144726, 5194459, 5343647, 5393365, 5395604, 5442204, 5495062, 5546126, 5594513, 5594516, 5595855, 5690856, 5695307, 5741474, 5744817, 5745024, 5790526, 5792091, 5829274, 5829716, 11877703, 15003115, 22835468, 23697287, 42740551, 43737796, 46374763, 52644165, 57476627, 76061764, 76853739, 78945784, 79017008, 87367608, 95523933, 100394802, 116192081, 127488538, 142151465, 142301684, 159136996, 178991863, 207211009, 208459108, 209784577, 221637784, 234584065, 243225909, 267268858, 272953965, 274435967, 288167040, 288368849, 293985672, 298216328, 302979532, 312752480, 328878574, 334695532, 338842564, 341784511, 343868310, 359333139, 376065817, 387658226, 388680308, 404153790, 407283053, 437335495, 452737314, 465747725, 480756972, 493819893, 501039929, 503625242, 520590566, 523291736, 537630174, 548571607, 561678025, 572311959, 573867665, 590999857, 602687020, 610723709, 625308696, 630156697, 639780223, 640252688, 645255902, 652994848, 679246149, 701410669, 736925783, 746281503, 763408708, 784433846, 801015364, 810936873, 813914181, 828364437, 834174833, 863972113, 873850171, 874063476, 875693603, 877441228, 878103594, 887376854, 887572081, 888888222, 891617348, 893862549, 914669677, 922671056, 932127235, 942927226, 944645571, 946786476, 993950564, 995006396, 1021796563, 1033373803, 1058556349, 1067353468, 1071652316, 1086398501, 1091627025, 1091869250, 1092171829, 1092319906, 1092617435, 1102715038, 1103409453, 1103412149, 1108126720, 1113806378, 1113806382, 1114001964, 1125538872, 1130484237, 1136382009, 1136829802, 1149558607, 1149757285, 1151665215, 1158561159, 1158562496, 1158860648, 1169594568, 1177754921, 1181037546, 1191633396, 1203218020, 1204816148, 1213612268, 1214010108, 1214308483, 1214453688, 1224901875, 1225098545, 1225398258, 1227765365, 1228056441, 1238832007, 1246877395, 1246877401, 1246881189, 1247576961, 1247723251, 1247875546, 1248019663, 1251563586, 1257164128, 1258363366, 1269259028, 1269755419, 1271584598, 1273207865, 1278169001, 1280549057, 1280695806, 1280845662, 1282943179, 1291934782, 1313416818, 1315213161, 1324505717, 1348037855, 1351924992, 1352270080, 1352786672, 1381630732, 1395555037, 1398464674, 1402684236, 1404158544, 1431819701, 1436822557, 1450762973, 1460447810, 1461865842, 1491863655, 1491961287, 1492255103, 1512997393, 1532710347, 1537812987, 1547539107, 1553471416, 1576149820, 1582820999, 1610494814, 1620824029, 1621420777, 1623148745, 1639293562, 1648581351, 1670624537, 1679795645, 1693068419, 1705629508, 1711558595, 1714747136, 1723805383, 1724402127, 1763375486, 1768617329, 1825849507, 1848288594, 1848508441, 1855529837, 1886001471, 1887596712, 1895949432, 1915412854, 1916009602, 1918266581, 1924516896, 1932118984, 1937159360, 1947123633, 1963057977, 1981972957, 1985166853, 1993334542, 2020531074, 2022294396, 2025055113, 2033226649, 2036759185, 2048392659, 2054707467, 2080618635, 2082663554, 2092955078, 2113708439, 2121853752, 2126822679, 2127021138};
 		
-		protected static string[] fields = new string[]{"b", "f", "i", "m", "at", "id", "u8", "isGlobal", "__a", "buf", "cur", "end", "get", "hex", "key", "len", "low", "map", "now", "out", "pop", "pos", "put", "raw", "run", "set", "str", "sub", "tbl", "tip", "u16", "u32", "isCancelled", "oneTimeEvents", "flags", "flush", "readAll", "match", "getEnumConstructs", "codeDirect", "remove", "force", "__previousException", "monotonicMs", "filter", "decodeBytes", "status", "finish", "target", "waitCount", "classString", "resize", "matched", "decodeDirect", "upload", "parseString", "output", "__nativeException", "doEncode", "readBytes", "workingBytes", "directory", "mutex", "stream", "string", "releaseCount", "download", "methodName", "get_native", "iterator", "indent", "isBlocking", "dateUTC", "lastIndexOf", "events", "notBefore", "nbits", "replacer", "hasNext", "message", "reverse", "promisedEventsCount", "nOccupied", "getBytes", "insert", "retryAfterMs", "length", "assertFinished", "get_message", "credential", "native", "cancelled", "provider", "jitter", "writeFullBytes", "nextRun", "array", "statusCode", "writeString", "initTable", "invalidNumber", "interval", "invalidChar", "pending", "contains", "domain", "pretty", "requests", "begin", "nextRunTime", "endpoint", "value", "__nativeStack", "waitMs", "beginTransfer", "buildNodes", "lockObj", "fieldsString", "acquire", "allowDuplicates", "originalURL", "digest", "regularEvents", "isMainThread", "cachedIndex", "random", "cancel", "success", "toString", "priority", "hashes", "releaseEvent", "bytes", "_eof", "splice", "exists", "scheme", "base", "cache", "blit", "body", "carry", "call", "code", "copy", "items", "data", "date", "deep", "stopped", "request", "require", "decodeBit", "hint", "hits", "host", "check", "__skipStack", "join", "keys", "loop", "concat", "miss", "most", "close", "next", "nind", "encodeBytes", "enumConstructor", "writeByte", "pace", "pack", "path", "port", "prev", "push", "backup", "keyValueIterator", "origin", "rest", "decodeByte", "current", "transport", "size", "sort", "quicksort", "tops", "codeBit", "vals", "wait", "write", "waitLock", "spliceVoid", "writeBytes", "cachedKey", "getEnumName", "domainSpecified", "decodeNode", "createEnumIndex", "createEnum", "parseRec", "__ownStack", "defer", "timeoutMs", "release", "posInfos", "concatNative", "nBuckets", "className", "predicted", "quote", "archivePath", "options", "__unsafe_get", "__unsafe_set", "indexOf", "lookup", "fileName", "paceMs", "range", "known", "toDynamic", "cancellation", "requestCount", "regex", "reset", "readByte", "allEnums", "unwrap", "sendBatch", "bulkCompleted", "nodeCount", "children", "doParse", "readNode", "__get", "__set", "reserveWorking", "sourcePath", "error", "__hx_deleteField", "lookupCompleted", "links", "codeByte", "lineNumber", "putMany", "shortIo", "upperBound", "unshift", "lastRequest", "oneTimeEventsIdx", "_keys", "enumParameters", "activeNodes", "shift", "retries", "addChar", "encodeNode", "sleep", "slice"};
+		protected static string[] fields = new string[]{"a", "b", "c", "f", "i", "m", "n", "w", "at", "id", "u8", "isGlobal", "__a", "all", "bad", "bit", "buf", "cur", "end", "get", "hex", "key", "len", "low", "map", "now", "out", "pop", "pos", "put", "raw", "run", "set", "str", "sub", "tbl", "tip", "u16", "u32", "isCancelled", "decoding", "oneTimeEvents", "speed", "flags", "flush", "readAll", "match", "getEnumConstructs", "remove", "force", "__previousException", "monotonicMs", "filter", "decodeBytes", "status", "target", "waitCount", "classString", "resize", "matched", "decodeDirect", "upload", "parseString", "output", "__nativeException", "doEncode", "readBytes", "workingBytes", "directory", "mutex", "stream", "string", "releaseCount", "download", "methodName", "get_native", "iterator", "indent", "total", "isBlocking", "dateUTC", "lastIndexOf", "events", "notBefore", "nbits", "replacer", "hasNext", "message", "reverse", "promisedEventsCount", "nOccupied", "getBytes", "insert", "retryAfterMs", "length", "assertFinished", "get_message", "credential", "number", "native", "cancelled", "provider", "jitter", "writeFullBytes", "nextRun", "array", "statusCode", "writeString", "initTable", "invalidNumber", "interval", "invalidChar", "pending", "contains", "domain", "pretty", "requests", "begin", "nextRunTime", "endpoint", "value", "__nativeStack", "waitMs", "beginTransfer", "buildNodes", "lockObj", "fieldsString", "acquire", "allowDuplicates", "originalURL", "digest", "regularEvents", "isMainThread", "cachedIndex", "random", "cancel", "success", "toString", "priority", "hashes", "releaseEvent", "bytes", "_eof", "splice", "exists", "scheme", "base", "cache", "blit", "body", "carry", "call", "code", "copy", "items", "data", "date", "deep", "ends", "stopped", "find", "from", "request", "require", "decodeBit", "hint", "hits", "host", "check", "__skipStack", "join", "keys", "loop", "concat", "mask", "miss", "most", "close", "next", "nind", "note", "encodeBytes", "enumConstructor", "writeByte", "pace", "pack", "path", "port", "prev", "push", "count", "backup", "keyValueIterator", "origin", "rest", "room", "decodeByte", "current", "transport", "size", "slot", "sort", "quicksort", "tops", "vals", "words", "wait", "write", "buffer", "waitLock", "spliceVoid", "writeBytes", "cachedKey", "getEnumName", "domainSpecified", "decodeNode", "createEnumIndex", "createEnum", "parseRec", "__ownStack", "defer", "timeoutMs", "release", "squash", "posInfos", "concatNative", "nBuckets", "className", "predicted", "quote", "archivePath", "options", "__unsafe_get", "__unsafe_set", "indexOf", "lookup", "fileName", "paceMs", "range", "known", "toDynamic", "cancellation", "requestCount", "regex", "reset", "readByte", "allEnums", "unwrap", "sendBatch", "bulkCompleted", "nodeCount", "children", "doParse", "readNode", "__get", "__set", "reserveWorking", "sourcePath", "error", "__hx_deleteField", "lookupCompleted", "links", "lineNumber", "stretch", "putMany", "shortIo", "upperBound", "unshift", "lastRequest", "oneTimeEventsIdx", "_keys", "enumParameters", "activeNodes", "shift", "retries", "addChar", "encodeNode", "sleep", "slice"};
 		
 		protected static int length;
 		
@@ -23132,16 +21993,16 @@ namespace zsd {
 		
 		public static global::haxe.io.Bytes pack(global::haxe.io.Bytes archive) {
 			unchecked {
-				#line 16 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 17 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				if (( archive.length > 268435456 )) {
-					#line 17 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 18 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("archive exceeds ZsxLatest\'s 256 MiB input bound");
 				}
 				
-				#line 18 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 19 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::zsd.ZsdContainer.requireArchiveHeader(archive);
 				#line 21 "/home/runner/workspace/zsd/ZsdContainer.hx"
-				global::haxe.io.Bytes compressed = global::ZsxLatest.encode(archive);
+				global::haxe.io.Bytes compressed = global::zsd.ZsdContainer.compress(archive);
 				if (( compressed.length > 1073741770 )) {
 					#line 22 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("compressed archive exceeds ZSD bounds");
@@ -23151,7 +22012,7 @@ namespace zsd {
 				global::haxe.io.BytesOutput @out = new global::haxe.io.BytesOutput();
 				@out.writeString("ZSX3", null);
 				#line 25 "/home/runner/workspace/zsd/ZsdContainer.hx"
-				global::zsd.ZsdBinary.u16(@out, 1);
+				global::zsd.ZsdBinary.u16(@out, 2);
 				global::zsd.ZsdBinary.length(@out, archive.length);
 				#line 27 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::zsd.ZsdBinary.raw(@out, global::zsd.ZsdBinary.digest(archive));
@@ -23182,83 +22043,222 @@ namespace zsd {
 				}
 				
 				#line 39 "/home/runner/workspace/zsd/ZsdContainer.hx"
-				if (( input.u16() != 1 )) {
-					#line 39 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				int version = input.u16();
+				bool current = ( ( magic == "ZSX3" ) && ( version == 2 ) );
+				#line 41 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				if ((  ! (current)  && ( version != 1 ) )) {
+					#line 41 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail(global::haxe.lang.Runtime.concat(global::haxe.lang.Runtime.concat("unsupported ", magic), " container version"));
 				}
 				
-				#line 40 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 42 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				int originalLength = input.length();
 				if (( originalLength > 268435456 )) {
-					#line 42 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 44 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("archive exceeds ZsxLatest\'s 256 MiB output bound");
 				}
 				
-				#line 43 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 45 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::haxe.io.Bytes originalDigest = input.raw(32);
 				int compressedLength = input.length();
-				#line 45 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 47 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				if (( compressedLength != ( container.length - 54 ) )) {
-					#line 46 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 48 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("compressed length does not match container");
 				}
 				
-				#line 47 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 49 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::haxe.io.Bytes compressed = input.raw(compressedLength);
 				input.end();
-				#line 49 "/home/runner/workspace/zsd/ZsdContainer.hx"
-				if (( magic == "ZSX3" )) {
-					#line 51 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 51 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				if (( ( magic == "ZSX3" ) &&  ! (current)  )) {
+					#line 53 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					if (( ( compressed.length < 16 ) || ( compressed.sub(0, 4).toString() != "ZSL1" ) )) {
-						#line 52 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						#line 54 "/home/runner/workspace/zsd/ZsdContainer.hx"
 						global::zsd.ZsdBinary.fail("ZSX3 v1 requires the ZSL1 codec");
 					}
 					
-					#line 53 "/home/runner/workspace/zsd/ZsdContainer.hx"
-					int codecLength = ( ( ( ((int) (compressed.b[4]) ) | ( ((int) (compressed.b[5]) ) << 8 ) ) | ( ((int) (compressed.b[6]) ) << 16 ) ) | ( ((int) (compressed.b[7]) ) << 24 ) );
 					#line 55 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					int codecLength = ( ( ( ((int) (compressed.b[4]) ) | ( ((int) (compressed.b[5]) ) << 8 ) ) | ( ((int) (compressed.b[6]) ) << 16 ) ) | ( ((int) (compressed.b[7]) ) << 24 ) );
+					#line 57 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					if (( codecLength != originalLength )) {
-						#line 56 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						#line 58 "/home/runner/workspace/zsd/ZsdContainer.hx"
 						global::zsd.ZsdBinary.fail("ZSX3 and ZSL1 output lengths disagree");
 					}
 					
 				}
 				
-				#line 58 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 60 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::haxe.io.Bytes archive = null;
-				#line 58 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 60 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				try {
-					#line 58 "/home/runner/workspace/zsd/ZsdContainer.hx"
-					archive = global::ZsxLatest.decode(compressed);
+					#line 60 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					archive = ( (current) ? (global::zsd.ZsdContainer.decompress(compressed, originalLength)) : (global::ZsxLatest.decode(compressed)) );
 				}
 				catch (global::System.Exception _g){
-					#line 59 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 61 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					object e = ((object) (global::haxe.Exception.caught(_g).unwrap()) );
-					#line 59 "/home/runner/workspace/zsd/ZsdContainer.hx"
-					throw ((global::System.Exception) (global::haxe.Exception.thrown(global::haxe.lang.Runtime.concat("ZSD: ZsxLatest decompression failed: ", global::Std.@string(e)))) );
+					#line 61 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown(global::haxe.lang.Runtime.concat("ZSD: decompression failed: ", global::Std.@string(e)))) );
 				}
 				
 				
-				#line 60 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 62 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				if (( archive.length != originalLength )) {
-					#line 60 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 62 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("decompressed length does not match container");
 				}
 				
-				#line 61 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 63 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				if ( ! (global::zsd.ZsdBinary.@equals(originalDigest, global::zsd.ZsdBinary.digest(archive))) ) {
-					#line 62 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 64 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("decompressed digest does not match container");
 				}
 				
-				#line 63 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 65 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				if (( magic == "ZSX3" )) {
-					#line 63 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 65 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdContainer.requireArchiveHeader(archive);
 				}
 				
-				#line 64 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 66 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				return archive;
+			}
+			#line default
+		}
+		
+		
+		public static global::haxe.io.Bytes compress(global::haxe.io.Bytes data) {
+			unchecked {
+				#line 72 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				global::haxe.io.BytesOutput @out = new global::haxe.io.BytesOutput();
+				int at = 0;
+				#line 74 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				while (( at < data.length )) {
+					#line 75 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					int n = ( data.length - at );
+					if (( n > 50331648 )) {
+						#line 76 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						n = 50331648;
+					}
+					
+					#line 77 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					global::haxe.io.Bytes block = global::zsd.Zsx6.encodeBlock(( (( n == data.length )) ? (data) : (data.sub(at, n)) ));
+					{
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(( ((int) (( ((uint) (block.length) ) >> 0 )) ) & 255 ));
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(( ((int) (( ((uint) (block.length) ) >> 8 )) ) & 255 ));
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(( ((int) (( ((uint) (block.length) ) >> 16 )) ) & 255 ));
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(( ((int) (( ((uint) (block.length) ) >> 24 )) ) & 255 ));
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(0);
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(0);
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(0);
+						#line 78 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						@out.writeByte(0);
+					}
+					
+					#line 79 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					@out.writeFullBytes(block, 0, block.length);
+					at += n;
+				}
+				
+				#line 82 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				return @out.getBytes();
+			}
+			#line default
+		}
+		
+		
+		public static global::haxe.io.Bytes decompress(global::haxe.io.Bytes stream, int length) {
+			unchecked {
+				#line 86 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				global::haxe.io.Bytes @out = global::haxe.io.Bytes.alloc(length);
+				int at = 0;
+				int done = 0;
+				#line 88 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				while (( done < length )) {
+					#line 89 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					if (( ( stream.length - at ) < 8 )) {
+						#line 89 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						global::zsd.ZsdBinary.fail("compressed stream ends short");
+					}
+					
+					#line 90 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					int size = 0;
+					{
+						#line 91 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						size |= ((int) (stream.b[at]) );
+						#line 91 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						size |= ( ((int) (stream.b[( at + 1 )]) ) << 8 );
+						#line 91 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						size |= ( ((int) (stream.b[( at + 2 )]) ) << 16 );
+						#line 91 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						size |= ( ((int) (stream.b[( at + 3 )]) ) << 24 );
+					}
+					
+					#line 92 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					{
+						#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						if (( ((int) (stream.b[( at + 4 )]) ) != 0 )) {
+							#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+							global::zsd.ZsdBinary.fail("invalid block length");
+						}
+						
+						#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						if (( ((int) (stream.b[( at + 5 )]) ) != 0 )) {
+							#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+							global::zsd.ZsdBinary.fail("invalid block length");
+						}
+						
+						#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						if (( ((int) (stream.b[( at + 6 )]) ) != 0 )) {
+							#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+							global::zsd.ZsdBinary.fail("invalid block length");
+						}
+						
+						#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						if (( ((int) (stream.b[( at + 7 )]) ) != 0 )) {
+							#line 93 "/home/runner/workspace/zsd/ZsdContainer.hx"
+							global::zsd.ZsdBinary.fail("invalid block length");
+						}
+						
+					}
+					
+					#line 94 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					at += 8;
+					if (( ( size <= 0 ) || ( size > ( stream.length - at ) ) )) {
+						#line 95 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						global::zsd.ZsdBinary.fail("invalid block length");
+					}
+					
+					#line 96 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					int n = ( length - done );
+					if (( n > 50331648 )) {
+						#line 97 "/home/runner/workspace/zsd/ZsdContainer.hx"
+						n = 50331648;
+					}
+					
+					#line 98 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					@out.blit(done, global::zsd.Zsx6.decodeBlock(stream.sub(at, size), n), 0, n);
+					at += size;
+					#line 100 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					done += n;
+				}
+				
+				#line 102 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				if (( at != stream.length )) {
+					#line 102 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					global::zsd.ZsdBinary.fail("trailing compressed bytes");
+				}
+				
+				#line 103 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				return @out;
 			}
 			#line default
 		}
@@ -23266,14 +22266,14 @@ namespace zsd {
 		
 		public static void requireArchiveHeader(global::haxe.io.Bytes archive) {
 			unchecked {
-				#line 68 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 107 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				global::zsd.ZsdReader input = new global::zsd.ZsdReader(((global::haxe.io.Bytes) (archive) ));
 				if (( ( input.raw(4).toString() != "ZSDP" ) || ( input.u16() != 1 ) )) {
-					#line 70 "/home/runner/workspace/zsd/ZsdContainer.hx"
+					#line 109 "/home/runner/workspace/zsd/ZsdContainer.hx"
 					global::zsd.ZsdBinary.fail("ZSX3 v1 requires a ZSDP v1 archive");
 				}
 				
-				#line 71 "/home/runner/workspace/zsd/ZsdContainer.hx"
+				#line 110 "/home/runner/workspace/zsd/ZsdContainer.hx"
 				input.require(4);
 			}
 			#line default
@@ -27312,6 +26312,6582 @@ namespace zsd {
   
 		}
 		
+		
+	}
+}
+
+
+
+// ----- Haxe generated file: zsd/Zsx6.cs -----
+// Generated by Haxe 4.3.6
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd._Zsx6 {
+	public class Side : global::haxe.lang.HxObject {
+		
+		public Side(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Side(int @from, int n) {
+			#line 16 "/home/runner/workspace/zsd/Zsx6.hx"
+			global::zsd._Zsx6.Side.__hx_ctor_zsd__Zsx6_Side(this, @from, n);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd__Zsx6_Side(global::zsd._Zsx6.Side __hx_this, int @from, int n) {
+			unchecked {
+				#line 15 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.len = -1;
+				#line 14 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.at = 0;
+				#line 16 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 17 "/home/runner/workspace/zsd/Zsx6.hx"
+					__hx_this.@from = @from;
+					__hx_this.n = n;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public int @from;
+		
+		public int n;
+		
+		public byte[] data;
+		
+		public int at;
+		
+		public int len;
+		
+		public override double __hx_setField_f(string field, int hash, double @value, bool handleProperties) {
+			unchecked {
+				#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 5393365:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.len = ((int) (@value) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 21747:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.at = ((int) (@value) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 110:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.n = ((int) (@value) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.@from = ((int) (@value) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_setField_f(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_setField(string field, int hash, object @value, bool handleProperties) {
+			unchecked {
+				#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 5393365:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.len = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 21747:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.at = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1113806378:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.data = ((byte[]) (@value) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 110:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.n = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.@from = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_setField(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_getField(string field, int hash, bool throwErrors, bool isCheck, bool handleProperties) {
+			unchecked {
+				#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 5393365:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.len;
+					}
+					
+					
+					case 21747:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.at;
+					}
+					
+					
+					case 1113806378:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.data;
+					}
+					
+					
+					case 110:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.n;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.@from;
+					}
+					
+					
+					default:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_getField(field, hash, throwErrors, isCheck, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_getField_f(string field, int hash, bool throwErrors, bool handleProperties) {
+			unchecked {
+				#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 5393365:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.len) );
+					}
+					
+					
+					case 21747:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.at) );
+					}
+					
+					
+					case 110:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.n) );
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.@from) );
+					}
+					
+					
+					default:
+					{
+						#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_getField_f(field, hash, throwErrors, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override void __hx_getFields(global::Array<string> baseArr) {
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("len");
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("at");
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("data");
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("n");
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("from");
+			#line 10 "/home/runner/workspace/zsd/Zsx6.hx"
+			base.__hx_getFields(baseArr);
+		}
+		#line default
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd._Zsx6 {
+	public class Runs : global::haxe.lang.HxObject {
+		
+		public Runs(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Runs(byte[] buffer, int start, int ends, bool decoding) {
+			#line 44 "/home/runner/workspace/zsd/Zsx6.hx"
+			global::zsd._Zsx6.Runs.__hx_ctor_zsd__Zsx6_Runs(this, buffer, start, ends, decoding);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd__Zsx6_Runs(global::zsd._Zsx6.Runs __hx_this, byte[] buffer, int start, int ends, bool decoding) {
+			unchecked {
+				#line 42 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.bad = false;
+				#line 41 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.code = 0;
+				#line 36 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.pending = 1;
+				#line 35 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.cache = 0;
+				#line 34 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.low = 0;
+				#line 32 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.range = -1;
+				#line 30 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.w = new int[512];
+				#line 26 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.speed = new int[1024];
+				#line 25 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.stretch = new int[4096];
+				#line 24 "/home/runner/workspace/zsd/Zsx6.hx"
+				__hx_this.squash = new int[4096];
+				#line 44 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 45 "/home/runner/workspace/zsd/Zsx6.hx"
+					__hx_this.buffer = buffer;
+					__hx_this.decoding = decoding;
+					#line 47 "/home/runner/workspace/zsd/Zsx6.hx"
+					__hx_this.ends = ends;
+					__hx_this.at = start;
+					#line 49 "/home/runner/workspace/zsd/Zsx6.hx"
+					global::Array<int> curve = new global::Array<int>(new int[]{22, 36, 60, 98, 162, 267, 439, 720, 1179, 1921, 3108, 4971, 7812, 11955, 17625, 24743, 32768, 40793, 47911, 53581, 57724, 60565, 62428, 63615, 64357, 64816, 65097, 65269, 65374, 65438, 65476, 65500, 65514});
+					#line 52 "/home/runner/workspace/zsd/Zsx6.hx"
+					{
+						#line 52 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g = 0;
+						#line 52 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g < 4096 )) {
+							#line 52 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i = _g++;
+							int f = ( i & 127 );
+							#line 54 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.squash[i] = ( ( ( curve[( i >> 7 )] * (( 128 - f )) ) + ( curve[( (( i >> 7 )) + 1 )] * f ) ) >> 7 );
+						}
+						
+					}
+					
+					#line 56 "/home/runner/workspace/zsd/Zsx6.hx"
+					int x = 0;
+					{
+						#line 57 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g1 = 0;
+						#line 57 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g1 < 4096 )) {
+							#line 57 "/home/runner/workspace/zsd/Zsx6.hx"
+							int p = _g1++;
+							while (( ( x < 4095 ) && ( __hx_this.squash[x] < ( ( p * 16 ) + 8 ) ) )) {
+								#line 58 "/home/runner/workspace/zsd/Zsx6.hx"
+								 ++ x;
+							}
+							
+							#line 59 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.stretch[p] = ( x - 2048 );
+						}
+						
+					}
+					
+					#line 61 "/home/runner/workspace/zsd/Zsx6.hx"
+					{
+						#line 61 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g2 = 0;
+						#line 61 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g2 < 1024 )) {
+							#line 61 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i1 = _g2++;
+							#line 61 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.speed[i1] = ( 16384 / (( ( i1 + i1 ) + 3 )) );
+						}
+						
+					}
+					
+					#line 62 "/home/runner/workspace/zsd/Zsx6.hx"
+					__hx_this.a = new int[2097152];
+					__hx_this.b = new int[2097152];
+					#line 64 "/home/runner/workspace/zsd/Zsx6.hx"
+					__hx_this.c = new int[2097152];
+					int half = -2147483648;
+					#line 66 "/home/runner/workspace/zsd/Zsx6.hx"
+					{
+						#line 66 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g3 = 0;
+						#line 66 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g4 = 2097152;
+						#line 66 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g3 < _g4 )) {
+							#line 66 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i2 = _g3++;
+							__hx_this.a[i2] = half;
+							#line 68 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.b[i2] = half;
+							__hx_this.c[i2] = half;
+						}
+						
+					}
+					
+					#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+					{
+						#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g5 = 0;
+						#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g6 = 512;
+						#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g5 < _g6 )) {
+							#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i3 = _g5++;
+							#line 71 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.w[i3] = 24576;
+						}
+						
+					}
+					
+					#line 72 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (decoding) {
+						#line 73 "/home/runner/workspace/zsd/Zsx6.hx"
+						__hx_this.bad = ( ( ends - start ) < 5 );
+						__hx_this.at++;
+						#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+						{
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v = 0;
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( __hx_this.at < __hx_this.ends )) {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								v = ((int) (__hx_this.buffer[__hx_this.at++]) );
+							}
+							else {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								__hx_this.bad = true;
+							}
+							
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.code = ( ( __hx_this.code << 8 ) | v );
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v1 = 0;
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( __hx_this.at < __hx_this.ends )) {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								v1 = ((int) (__hx_this.buffer[__hx_this.at++]) );
+							}
+							else {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								__hx_this.bad = true;
+							}
+							
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.code = ( ( __hx_this.code << 8 ) | v1 );
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v2 = 0;
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( __hx_this.at < __hx_this.ends )) {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								v2 = ((int) (__hx_this.buffer[__hx_this.at++]) );
+							}
+							else {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								__hx_this.bad = true;
+							}
+							
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.code = ( ( __hx_this.code << 8 ) | v2 );
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v3 = 0;
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( __hx_this.at < __hx_this.ends )) {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								v3 = ((int) (__hx_this.buffer[__hx_this.at++]) );
+							}
+							else {
+								#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+								__hx_this.bad = true;
+							}
+							
+							#line 75 "/home/runner/workspace/zsd/Zsx6.hx"
+							__hx_this.code = ( ( __hx_this.code << 8 ) | v3 );
+						}
+						
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public int[] squash;
+		
+		public int[] stretch;
+		
+		public int[] speed;
+		
+		public int[] a;
+		
+		public int[] b;
+		
+		public int[] c;
+		
+		public int[] w;
+		
+		public bool decoding;
+		
+		public int range;
+		
+		public double low;
+		
+		public int cache;
+		
+		public int pending;
+		
+		public byte[] buffer;
+		
+		public int at;
+		
+		public int ends;
+		
+		public int code;
+		
+		public bool bad;
+		
+		public virtual void carry() {
+			unchecked {
+				#line 87 "/home/runner/workspace/zsd/Zsx6.hx"
+				int high = ( (( this.low >= 4294967296.0 )) ? (1) : (0) );
+				double rest = ( this.low - ( high * 4294967296.0 ) );
+				#line 89 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( ( high != 0 ) || ( rest < 4278190080.0 ) )) {
+					#line 90 "/home/runner/workspace/zsd/Zsx6.hx"
+					int t = this.cache;
+					do {
+						#line 92 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.buffer[this.at++] = ((byte) (( ( t + high ) & 255 )) );
+						t = 255;
+					}
+					while ((  -- this.pending != 0 ));
+					#line 95 "/home/runner/workspace/zsd/Zsx6.hx"
+					this.cache = ((int) (( rest / 16777216.0 )) );
+				}
+				
+				#line 97 "/home/runner/workspace/zsd/Zsx6.hx"
+				this.pending++;
+				this.low = ( ( rest % 16777216.0 ) * 256.0 );
+			}
+			#line default
+		}
+		
+		
+		public virtual void flush() {
+			#line 102 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.carry();
+			#line 102 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.carry();
+			#line 102 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.carry();
+			#line 102 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.carry();
+			#line 102 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.carry();
+		}
+		#line default
+		
+		public virtual int bit(int v, int ia, int ib, int ic, int iw) {
+			unchecked {
+				#line 107 "/home/runner/workspace/zsd/Zsx6.hx"
+				int va = this.a[ia];
+				#line 107 "/home/runner/workspace/zsd/Zsx6.hx"
+				int vb = this.b[ib];
+				#line 107 "/home/runner/workspace/zsd/Zsx6.hx"
+				int vc = this.c[ic];
+				int x = this.stretch[((int) (( ((uint) (va) ) >> 20 )) )];
+				int y = this.stretch[((int) (( ((uint) (vb) ) >> 20 )) )];
+				int z = this.stretch[((int) (( ((uint) (vc) ) >> 20 )) )];
+				#line 109 "/home/runner/workspace/zsd/Zsx6.hx"
+				int d = ((int) (global::System.Math.Floor(((double) (( (( ( ( ((double) (x) ) * this.w[iw] ) + ( ((double) (y) ) * this.w[( iw + 1 )] ) ) + ( ((double) (z) ) * this.w[( iw + 2 )] ) )) / 65536.0 )) ))) );
+				if (( d > 2047 )) {
+					#line 110 "/home/runner/workspace/zsd/Zsx6.hx"
+					d = 2047;
+				}
+				else if (( d < -2047 )) {
+					#line 111 "/home/runner/workspace/zsd/Zsx6.hx"
+					d = -2047;
+				}
+				
+				#line 112 "/home/runner/workspace/zsd/Zsx6.hx"
+				int p = this.squash[( d + 2048 )];
+				if (( p < 32 )) {
+					#line 113 "/home/runner/workspace/zsd/Zsx6.hx"
+					p = 32;
+				}
+				else if (( p > 65504 )) {
+					#line 114 "/home/runner/workspace/zsd/Zsx6.hx"
+					p = 65504;
+				}
+				
+				#line 115 "/home/runner/workspace/zsd/Zsx6.hx"
+				int bound = ( (((int) (( ((uint) (this.range) ) >> 16 )) )) * p );
+				if (this.decoding) {
+					#line 118 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( (( this.code ^ -2147483648 )) < (( bound ^ -2147483648 )) )) {
+						#line 119 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range = bound;
+						v = 1;
+					}
+					else {
+						#line 122 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.code -= bound;
+						this.range -= bound;
+						#line 124 "/home/runner/workspace/zsd/Zsx6.hx"
+						v = 0;
+					}
+					
+					#line 126 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( ((int) (( ((uint) (this.range) ) >> 24 )) ) == 0 )) {
+						#line 127 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range <<= 8;
+						int v1 = 0;
+						if (( this.at < this.ends )) {
+							#line 128 "/home/runner/workspace/zsd/Zsx6.hx"
+							v1 = ((int) (this.buffer[this.at++]) );
+						}
+						else {
+							#line 128 "/home/runner/workspace/zsd/Zsx6.hx"
+							this.bad = true;
+						}
+						
+						#line 128 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.code = ( ( this.code << 8 ) | v1 );
+					}
+					
+				}
+				else {
+					#line 131 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( v != 0 )) {
+						#line 131 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range = bound;
+					}
+					else {
+						#line 133 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.low += ( (( bound < 0 )) ? (( bound + 4294967296.0 )) : (((double) (bound) )) );
+						this.range -= bound;
+					}
+					
+					#line 136 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( ((int) (( ((uint) (this.range) ) >> 24 )) ) == 0 )) {
+						#line 137 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range <<= 8;
+						this.carry();
+					}
+					
+				}
+				
+				#line 141 "/home/runner/workspace/zsd/Zsx6.hx"
+				int err = ( ( (( v << 16 )) - p ) >> 1 );
+				#line 141 "/home/runner/workspace/zsd/Zsx6.hx"
+				int goal = ( v << 22 );
+				#line 141 "/home/runner/workspace/zsd/Zsx6.hx"
+				int n = 0;
+				this.w[iw] += ( ( ( x * err ) + 32768 ) >> 16 );
+				#line 143 "/home/runner/workspace/zsd/Zsx6.hx"
+				this.w[( iw + 1 )] += ( ( ( y * err ) + 32768 ) >> 16 );
+				this.w[( iw + 2 )] += ( ( ( z * err ) + 32768 ) >> 16 );
+				#line 145 "/home/runner/workspace/zsd/Zsx6.hx"
+				n = ( va & 1023 );
+				this.a[ia] = ( ( va + (( (( n < 60 )) ? (1) : (0) )) ) + (( ( (( ( goal - (((int) (( ((uint) (va) ) >> 10 )) )) ) >> 3 )) * this.speed[n] ) & -1024 )) );
+				#line 147 "/home/runner/workspace/zsd/Zsx6.hx"
+				n = ( vb & 1023 );
+				this.b[ib] = ( ( vb + (( (( n < 250 )) ? (1) : (0) )) ) + (( ( (( ( goal - (((int) (( ((uint) (vb) ) >> 10 )) )) ) >> 3 )) * this.speed[n] ) & -1024 )) );
+				#line 149 "/home/runner/workspace/zsd/Zsx6.hx"
+				n = ( vc & 1023 );
+				this.c[ic] = ( ( vc + (( (( n < 250 )) ? (1) : (0) )) ) + (( ( (( ( goal - (((int) (( ((uint) (vc) ) >> 10 )) )) ) >> 3 )) * this.speed[n] ) & -1024 )) );
+				#line 151 "/home/runner/workspace/zsd/Zsx6.hx"
+				return v;
+			}
+			#line default
+		}
+		
+		
+		public virtual int number(int v, int top, int tree, int ia, int ib, int ic, int iw) {
+			unchecked {
+				#line 156 "/home/runner/workspace/zsd/Zsx6.hx"
+				int size = 0;
+				#line 156 "/home/runner/workspace/zsd/Zsx6.hx"
+				int e = 0;
+				#line 156 "/home/runner/workspace/zsd/Zsx6.hx"
+				int n = 1;
+				#line 156 "/home/runner/workspace/zsd/Zsx6.hx"
+				int node = 1;
+				if ( ! (this.decoding) ) {
+					#line 158 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( ( v >> size ) > 1 )) {
+						#line 158 "/home/runner/workspace/zsd/Zsx6.hx"
+						 ++ size;
+					}
+					
+				}
+				
+				#line 159 "/home/runner/workspace/zsd/Zsx6.hx"
+				while (( ( e < top ) && ( this.bit(( (( e < size )) ? (1) : (0) ), ( ia + e ), ( ib + e ), ( ic + e ), ( iw + ( e * 4 ) )) != 0 ) )) {
+					#line 159 "/home/runner/workspace/zsd/Zsx6.hx"
+					 ++ e;
+				}
+				
+				#line 160 "/home/runner/workspace/zsd/Zsx6.hx"
+				int k = ( e - 1 );
+				while (( k >= 0 )) {
+					#line 162 "/home/runner/workspace/zsd/Zsx6.hx"
+					int at = ( (( e <= tree )) ? (( ( 24 + (( 1 << e )) ) + node )) : (( ( ( 24 + (( 2 << tree )) ) + (( e << 3 )) ) + (( (( ( ( e - 1 ) - k ) < 3 )) ? (node) : (0) )) )) );
+					int got = this.bit(( ( v >> k ) & 1 ), ( ia + at ), ( ib + at ), ( ic + at ), ( iw + ( (( 24 + e )) * 4 ) ));
+					#line 164 "/home/runner/workspace/zsd/Zsx6.hx"
+					n = ( ( n * 2 ) + got );
+					if (( ( e <= tree ) || ( ( ( e - 1 ) - k ) < 2 ) )) {
+						#line 165 "/home/runner/workspace/zsd/Zsx6.hx"
+						node = ( ( node * 2 ) + got );
+					}
+					
+					#line 166 "/home/runner/workspace/zsd/Zsx6.hx"
+					 -- k;
+				}
+				
+				#line 168 "/home/runner/workspace/zsd/Zsx6.hx"
+				return n;
+			}
+			#line default
+		}
+		
+		
+		public virtual bool all(byte[] data, int @from, int n, byte[] rank, byte[] list) {
+			unchecked {
+				#line 173 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] lastLen = new int[256];
+				#line 173 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] meanLen = new int[256];
+				#line 173 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] lastRank = new int[256];
+				#line 173 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] meanRank = new int[256];
+				int i = 0;
+				int ranks = 0;
+				int lens = 0;
+				int rankAt = 0;
+				int half = 1048576;
+				#line 175 "/home/runner/workspace/zsd/Zsx6.hx"
+				while (( i < n )) {
+					#line 176 "/home/runner/workspace/zsd/Zsx6.hx"
+					int ch = ((int) (list[0]) );
+					#line 176 "/home/runner/workspace/zsd/Zsx6.hx"
+					int len = 0;
+					if ( ! (this.decoding) ) {
+						#line 178 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( ( ( i + len ) < n ) && ( ((int) (data[( ( @from + i ) + len )]) ) == ch ) )) {
+							#line 178 "/home/runner/workspace/zsd/Zsx6.hx"
+							 ++ len;
+						}
+						
+					}
+					
+					#line 179 "/home/runner/workspace/zsd/Zsx6.hx"
+					int ql = ( meanLen[ch] >> 3 );
+					#line 179 "/home/runner/workspace/zsd/Zsx6.hx"
+					int qr = ( meanRank[ch] >> 3 );
+					if (( ql > 15 )) {
+						#line 180 "/home/runner/workspace/zsd/Zsx6.hx"
+						ql = 15;
+					}
+					
+					#line 181 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( qr > 15 )) {
+						#line 181 "/home/runner/workspace/zsd/Zsx6.hx"
+						qr = 15;
+					}
+					
+					#line 182 "/home/runner/workspace/zsd/Zsx6.hx"
+					len = this.number(len, 24, 3, ( ( ( ch * 16 ) + lastLen[ch] ) << 8 ), ( ( ( ql * 64 ) + (( lens & 63 )) ) << 8 ), ( ( ( ( (( ranks & 15 )) * 256 ) + ( ql * 16 ) ) + qr ) << 8 ), 0);
+					#line 186 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( ( ( len < 1 ) || ( len > ( n - i ) ) ) || ( this.decoding && this.bad ) )) {
+						#line 186 "/home/runner/workspace/zsd/Zsx6.hx"
+						return false;
+					}
+					
+					#line 187 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (this.decoding) {
+						#line 188 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g = 0;
+						#line 188 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g1 = len;
+						#line 188 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g < _g1 )) {
+							#line 188 "/home/runner/workspace/zsd/Zsx6.hx"
+							int k = _g++;
+							#line 188 "/home/runner/workspace/zsd/Zsx6.hx"
+							data[( ( @from + i ) + k )] = ((byte) (ch) );
+						}
+						
+					}
+					
+					#line 189 "/home/runner/workspace/zsd/Zsx6.hx"
+					i += len;
+					int size = 0;
+					#line 191 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( ( len >> size ) > 1 )) {
+						#line 191 "/home/runner/workspace/zsd/Zsx6.hx"
+						 ++ size;
+					}
+					
+					#line 192 "/home/runner/workspace/zsd/Zsx6.hx"
+					int s3 = ( (( size > 3 )) ? (3) : (size) );
+					if (( i < n )) {
+						#line 194 "/home/runner/workspace/zsd/Zsx6.hx"
+						int r = ( (this.decoding) ? (0) : (((int) (rank[rankAt++]) )) );
+						r = this.number(r, 7, 7, ( half + (( ( ( ch * 8 ) + lastRank[ch] ) << 9 )) ), ( half + (( ( ( (( ranks & 63 )) * 16 ) + qr ) << 9 )) ), ( half + (( ( ( ( s3 * 256 ) + ( qr * 16 ) ) + ql ) << 9 )) ), 256);
+						#line 199 "/home/runner/workspace/zsd/Zsx6.hx"
+						int away = 0;
+						while (( ( r >> away ) > 1 )) {
+							#line 200 "/home/runner/workspace/zsd/Zsx6.hx"
+							 ++ away;
+						}
+						
+						#line 201 "/home/runner/workspace/zsd/Zsx6.hx"
+						lastRank[ch] = away;
+						meanRank[ch] += ( ( ( away * 32 ) - meanRank[ch] ) >> 3 );
+						#line 203 "/home/runner/workspace/zsd/Zsx6.hx"
+						ranks = ( ( ranks << 2 ) | (( (( away > 3 )) ? (3) : (away) )) );
+						{
+							#line 204 "/home/runner/workspace/zsd/Zsx6.hx"
+							int _g2 = 0;
+							#line 204 "/home/runner/workspace/zsd/Zsx6.hx"
+							int _g3 = r;
+							#line 204 "/home/runner/workspace/zsd/Zsx6.hx"
+							while (( _g2 < _g3 )) {
+								#line 204 "/home/runner/workspace/zsd/Zsx6.hx"
+								int j = _g2++;
+								#line 204 "/home/runner/workspace/zsd/Zsx6.hx"
+								list[j] = list[( j + 1 )];
+							}
+							
+						}
+						
+						#line 205 "/home/runner/workspace/zsd/Zsx6.hx"
+						list[r] = ((byte) (ch) );
+					}
+					
+					#line 207 "/home/runner/workspace/zsd/Zsx6.hx"
+					lastLen[ch] = s3;
+					meanLen[ch] += ( ( ( size * 32 ) - meanLen[ch] ) >> 3 );
+					#line 209 "/home/runner/workspace/zsd/Zsx6.hx"
+					lens = ( ( lens << 2 ) | s3 );
+				}
+				
+				#line 211 "/home/runner/workspace/zsd/Zsx6.hx"
+				return true;
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_setField_f(string field, int hash, double @value, bool handleProperties) {
+			unchecked {
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 1103409453:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.code = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1125538872:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.ends = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 21747:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.at = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 736925783:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.pending = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1091869250:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.cache = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 5395604:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.low = ((double) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1679795645:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range = ((int) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_setField_f(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_setField(string field, int hash, object @value, bool handleProperties) {
+			unchecked {
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 4895173:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.bad = global::haxe.lang.Runtime.toBool(@value);
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1103409453:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.code = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1125538872:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.ends = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 21747:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.at = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1351924992:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.buffer = ((byte[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 736925783:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.pending = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1091869250:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.cache = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 5395604:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.low = ((double) (global::haxe.lang.Runtime.toDouble(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1679795645:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.range = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 15003115:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.decoding = global::haxe.lang.Runtime.toBool(@value);
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 119:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.w = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 99:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.c = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 98:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.b = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 97:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.a = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 23697287:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.speed = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1985166853:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.stretch = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					case 1492255103:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.squash = ((int[]) (@value) );
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_setField(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_getField(string field, int hash, bool throwErrors, bool isCheck, bool handleProperties) {
+			unchecked {
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 4847905:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "all", 4847905)) );
+					}
+					
+					
+					case 561678025:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "number", 561678025)) );
+					}
+					
+					
+					case 4896973:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "bit", 4896973)) );
+					}
+					
+					
+					case 43737796:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "flush", 43737796)) );
+					}
+					
+					
+					case 1092617435:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "carry", 1092617435)) );
+					}
+					
+					
+					case 4895173:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.bad;
+					}
+					
+					
+					case 1103409453:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.code;
+					}
+					
+					
+					case 1125538872:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.ends;
+					}
+					
+					
+					case 21747:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.at;
+					}
+					
+					
+					case 1351924992:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.buffer;
+					}
+					
+					
+					case 736925783:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.pending;
+					}
+					
+					
+					case 1091869250:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.cache;
+					}
+					
+					
+					case 5395604:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.low;
+					}
+					
+					
+					case 1679795645:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.range;
+					}
+					
+					
+					case 15003115:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.decoding;
+					}
+					
+					
+					case 119:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.w;
+					}
+					
+					
+					case 99:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.c;
+					}
+					
+					
+					case 98:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.b;
+					}
+					
+					
+					case 97:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.a;
+					}
+					
+					
+					case 23697287:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.speed;
+					}
+					
+					
+					case 1985166853:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.stretch;
+					}
+					
+					
+					case 1492255103:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.squash;
+					}
+					
+					
+					default:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_getField(field, hash, throwErrors, isCheck, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_getField_f(string field, int hash, bool throwErrors, bool handleProperties) {
+			unchecked {
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 1103409453:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.code) );
+					}
+					
+					
+					case 1125538872:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.ends) );
+					}
+					
+					
+					case 21747:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.at) );
+					}
+					
+					
+					case 736925783:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.pending) );
+					}
+					
+					
+					case 1091869250:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.cache) );
+					}
+					
+					
+					case 5395604:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.low;
+					}
+					
+					
+					case 1679795645:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return ((double) (this.range) );
+					}
+					
+					
+					default:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_getField_f(field, hash, throwErrors, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_invokeField(string field, int hash, object[] dynargs) {
+			unchecked {
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				switch (hash) {
+					case 4847905:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.all(((byte[]) (dynargs[0]) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[2])) ), ((byte[]) (dynargs[3]) ), ((byte[]) (dynargs[4]) ));
+					}
+					
+					
+					case 561678025:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.number(((int) (global::haxe.lang.Runtime.toInt(dynargs[0])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[2])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[3])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[4])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[5])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[6])) ));
+					}
+					
+					
+					case 4896973:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return this.bit(((int) (global::haxe.lang.Runtime.toInt(dynargs[0])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[2])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[3])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[4])) ));
+					}
+					
+					
+					case 43737796:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.flush();
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						break;
+					}
+					
+					
+					case 1092617435:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.carry();
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						break;
+					}
+					
+					
+					default:
+					{
+						#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+						return base.__hx_invokeField(field, hash, dynargs);
+					}
+					
+				}
+				
+				#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+				return null;
+			}
+			#line default
+		}
+		
+		
+		public override void __hx_getFields(global::Array<string> baseArr) {
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("bad");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("code");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("ends");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("at");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("buffer");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("pending");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("cache");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("low");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("range");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("decoding");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("w");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("c");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("b");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("a");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("speed");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("stretch");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			baseArr.push("squash");
+			#line 23 "/home/runner/workspace/zsd/Zsx6.hx"
+			base.__hx_getFields(baseArr);
+		}
+		#line default
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6 : global::haxe.lang.HxObject {
+		
+		public Zsx6(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Zsx6() {
+			#line 220 "/home/runner/workspace/zsd/Zsx6.hx"
+			global::zsd.Zsx6.__hx_ctor_zsd_Zsx6(this);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd_Zsx6(global::zsd.Zsx6 __hx_this) {
+		}
+		
+		
+		public static void crew(global::haxe.lang.Function work, int jobs) {
+			unchecked {
+				#line 234 "/home/runner/workspace/zsd/Zsx6.hx"
+				int threads = global::System.Environment.ProcessorCount;
+				if (( threads > 8 )) {
+					#line 235 "/home/runner/workspace/zsd/Zsx6.hx"
+					threads = 8;
+				}
+				
+				#line 236 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( threads > jobs )) {
+					#line 236 "/home/runner/workspace/zsd/Zsx6.hx"
+					threads = jobs;
+				}
+				
+				#line 237 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::Array<string> failure = new global::Array<string>();
+				int[] next = new int[1];
+				#line 239 "/home/runner/workspace/zsd/Zsx6.hx"
+				next[0] = -1;
+				global::haxe.lang.Function run = new global::zsd.Zsx6_crew_240__Fun(work, next, jobs, failure);
+				#line 255 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::Array<object> started = new global::Array<object>();
+				{
+					#line 256 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g = 1;
+					#line 256 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g1 = threads;
+					#line 256 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g < _g1 )) {
+						#line 256 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i = _g++;
+						global::System.Threading.Thread thread = new global::System.Threading.Thread(((global::System.Threading.ThreadStart) (new global::zsd.Zsx6_crew_257__Fun(run).Delegate) ));
+						#line 258 "/home/runner/workspace/zsd/Zsx6.hx"
+						thread.Start();
+						started.push(thread);
+					}
+					
+				}
+				
+				#line 261 "/home/runner/workspace/zsd/Zsx6.hx"
+				run.__hx_invoke0_o();
+				{
+					#line 262 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g2 = 0;
+					#line 262 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g2 < started.length )) {
+						#line 262 "/home/runner/workspace/zsd/Zsx6.hx"
+						global::System.Threading.Thread thread1 = ((global::System.Threading.Thread) (started[_g2]) );
+						#line 262 "/home/runner/workspace/zsd/Zsx6.hx"
+						 ++ _g2;
+						#line 262 "/home/runner/workspace/zsd/Zsx6.hx"
+						thread1.Join();
+					}
+					
+				}
+				
+				#line 263 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( failure.length != 0 )) {
+					#line 263 "/home/runner/workspace/zsd/Zsx6.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown(global::haxe.lang.Runtime.concat("ZSX: ", failure[0]))) );
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static void sort(int[] items, int @from, int count, global::haxe.lang.Function @by) {
+			unchecked {
+				#line 268 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( count < 2 )) {
+					#line 268 "/home/runner/workspace/zsd/Zsx6.hx"
+					return;
+				}
+				
+				#line 269 "/home/runner/workspace/zsd/Zsx6.hx"
+				int half = ( count >> 1 );
+				global::zsd.Zsx6.sort(items, @from, half, @by);
+				#line 271 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::zsd.Zsx6.sort(items, ( @from + half ), ( count - half ), @by);
+				int[] left = new int[half];
+				#line 273 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::System.Array.Copy(((global::System.Array) (items) ), ((int) (@from) ), ((global::System.Array) (left) ), ((int) (0) ), ((int) (half) ));
+				int i = 0;
+				int j = ( @from + half );
+				int o = @from;
+				int end = ( @from + count );
+				#line 275 "/home/runner/workspace/zsd/Zsx6.hx"
+				while (( i < half )) {
+					#line 276 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( ( j < end ) && ( ((int) (@by.__hx_invoke2_f(((double) (items[j]) ), global::haxe.lang.Runtime.undefined, ((double) (left[i]) ), global::haxe.lang.Runtime.undefined)) ) < 0 ) )) {
+						#line 276 "/home/runner/workspace/zsd/Zsx6.hx"
+						items[o++] = items[j++];
+					}
+					else {
+						#line 277 "/home/runner/workspace/zsd/Zsx6.hx"
+						items[o++] = left[i++];
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int crc(byte[] d, int n) {
+			unchecked {
+				#line 292 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] table = new int[256];
+				{
+					#line 293 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g = 0;
+					#line 293 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g < 256 )) {
+						#line 293 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i = _g++;
+						int c = i;
+						#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+						{
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+							if (( (( c & 1 )) != 0 )) {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ( ((int) (( ((uint) (c) ) >> 1 )) ) ^ -306674912 );
+							}
+							else {
+								#line 295 "/home/runner/workspace/zsd/Zsx6.hx"
+								c = ((int) (( ((uint) (c) ) >> 1 )) );
+							}
+							
+						}
+						
+						#line 296 "/home/runner/workspace/zsd/Zsx6.hx"
+						table[i] = c;
+					}
+					
+				}
+				
+				#line 298 "/home/runner/workspace/zsd/Zsx6.hx"
+				int r = -1;
+				{
+					#line 299 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g1 = 0;
+					#line 299 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g2 = n;
+					#line 299 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g1 < _g2 )) {
+						#line 299 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i1 = _g1++;
+						#line 299 "/home/runner/workspace/zsd/Zsx6.hx"
+						r = ( table[( (( r ^ ((int) (d[i1]) ) )) & 255 )] ^ ((int) (( ((uint) (r) ) >> 8 )) ) );
+					}
+					
+				}
+				
+				#line 300 "/home/runner/workspace/zsd/Zsx6.hx"
+				return  ~ (r) ;
+			}
+			#line default
+		}
+		
+		
+		public static int sidesOf(int n) {
+			unchecked {
+				#line 304 "/home/runner/workspace/zsd/Zsx6.hx"
+				int sides = ( n / 6291456 );
+				if (( n < 1048576 )) {
+					#line 305 "/home/runner/workspace/zsd/Zsx6.hx"
+					return 1;
+				}
+				
+				#line 306 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( sides < 2 )) {
+					#line 306 "/home/runner/workspace/zsd/Zsx6.hx"
+					return 2;
+				}
+				else if (( sides > 8 )) {
+					#line 306 "/home/runner/workspace/zsd/Zsx6.hx"
+					return 8;
+				}
+				else {
+					#line 306 "/home/runner/workspace/zsd/Zsx6.hx"
+					return sides;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int rowStep(int n) {
+			unchecked {
+				#line 310 "/home/runner/workspace/zsd/Zsx6.hx"
+				int step = 0;
+				if (( n < 1048576 )) {
+					#line 311 "/home/runner/workspace/zsd/Zsx6.hx"
+					return 30;
+				}
+				
+				#line 312 "/home/runner/workspace/zsd/Zsx6.hx"
+				while (( ( n >> step ) >= 32 )) {
+					#line 312 "/home/runner/workspace/zsd/Zsx6.hx"
+					 ++ step;
+				}
+				
+				#line 313 "/home/runner/workspace/zsd/Zsx6.hx"
+				return step;
+			}
+			#line default
+		}
+		
+		
+		public static void writeSide(byte[] line, global::zsd._Zsx6.Side s) {
+			unchecked {
+				#line 322 "/home/runner/workspace/zsd/Zsx6.hx"
+				int n = s.n;
+				#line 322 "/home/runner/workspace/zsd/Zsx6.hx"
+				int @from = s.@from;
+				#line 322 "/home/runner/workspace/zsd/Zsx6.hx"
+				int runs = 0;
+				#line 322 "/home/runner/workspace/zsd/Zsx6.hx"
+				int used = 0;
+				byte[] list = new byte[256];
+				byte[] seen = new byte[256];
+				#line 324 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] rank = new byte[( n + 1 )];
+				{
+					#line 325 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g = 0;
+					#line 325 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g < 256 )) {
+						#line 325 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i = _g++;
+						#line 325 "/home/runner/workspace/zsd/Zsx6.hx"
+						list[i] = ((byte) (i) );
+					}
+					
+				}
+				
+				#line 326 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 326 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g1 = 0;
+					#line 326 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g2 = n;
+					#line 326 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g1 < _g2 )) {
+						#line 326 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i1 = _g1++;
+						int c = ((int) (line[( @from + i1 )]) );
+						#line 328 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( ( i1 == 0 ) || ( c != ((int) (line[( ( @from + i1 ) - 1 )]) ) ) )) {
+							#line 328 "/home/runner/workspace/zsd/Zsx6.hx"
+							 ++ runs;
+						}
+						
+						#line 329 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( ((int) (seen[c]) ) == 0 )) {
+							#line 330 "/home/runner/workspace/zsd/Zsx6.hx"
+							seen[c] = ((byte) (1) );
+							 ++ used;
+						}
+						
+					}
+					
+				}
+				
+				#line 335 "/home/runner/workspace/zsd/Zsx6.hx"
+				int k = ( runs - 1 );
+				#line 335 "/home/runner/workspace/zsd/Zsx6.hx"
+				int i2 = ( n - 1 );
+				while (( i2 >= 0 )) {
+					#line 337 "/home/runner/workspace/zsd/Zsx6.hx"
+					int c1 = ((int) (line[( @from + i2 )]) );
+					if (( ( i2 == 0 ) || ( c1 != ((int) (line[( ( @from + i2 ) - 1 )]) ) ) )) {
+						#line 339 "/home/runner/workspace/zsd/Zsx6.hx"
+						int r = 0;
+						#line 339 "/home/runner/workspace/zsd/Zsx6.hx"
+						int held = ((int) (list[0]) );
+						while (( held != c1 )) {
+							#line 341 "/home/runner/workspace/zsd/Zsx6.hx"
+							int after = ((int) (list[ ++ r]) );
+							list[r] = ((byte) (held) );
+							#line 343 "/home/runner/workspace/zsd/Zsx6.hx"
+							held = after;
+						}
+						
+						#line 345 "/home/runner/workspace/zsd/Zsx6.hx"
+						list[0] = ((byte) (c1) );
+						rank[k--] = ((byte) (r) );
+					}
+					
+					#line 348 "/home/runner/workspace/zsd/Zsx6.hx"
+					 -- i2;
+				}
+				
+				#line 350 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] @out = new byte[( ( n + (( n >> 3 )) ) + 1024 )];
+				@out[0] = ((byte) (( used - 1 )) );
+				#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g3 = 0;
+					#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g4 = used;
+					#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g3 < _g4 )) {
+						#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+						int j = _g3++;
+						#line 352 "/home/runner/workspace/zsd/Zsx6.hx"
+						@out[( 1 + j )] = list[j];
+					}
+					
+				}
+				
+				#line 353 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::zsd._Zsx6.Runs coder = new global::zsd._Zsx6.Runs(((byte[]) (@out) ), ((int) (( 1 + used )) ), ((int) (( @out as global::System.Array ).Length) ), ((bool) (false) ));
+				coder.all(line, @from, n, rank, list);
+				#line 355 "/home/runner/workspace/zsd/Zsx6.hx"
+				coder.flush();
+				s.data = @out;
+				#line 357 "/home/runner/workspace/zsd/Zsx6.hx"
+				s.len = coder.at;
+			}
+			#line default
+		}
+		
+		
+		public static void readSide(byte[] line, global::zsd._Zsx6.Side s) {
+			unchecked {
+				#line 361 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] input = s.data;
+				#line 361 "/home/runner/workspace/zsd/Zsx6.hx"
+				int size = s.len;
+				int used = ( (( size > 0 )) ? (( ((int) (input[s.at]) ) + 1 )) : (0) );
+				#line 363 "/home/runner/workspace/zsd/Zsx6.hx"
+				s.len = -1;
+				if (( size < ( ( 1 + used ) + 5 ) )) {
+					#line 364 "/home/runner/workspace/zsd/Zsx6.hx"
+					return;
+				}
+				
+				#line 365 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] list = new byte[256];
+				#line 365 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] seen = new byte[256];
+				{
+					#line 366 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g = 0;
+					#line 366 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g1 = used;
+					#line 366 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g < _g1 )) {
+						#line 366 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i = _g++;
+						int c = ((int) (input[( ( s.at + 1 ) + i )]) );
+						#line 368 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( ((int) (seen[c]) ) != 0 )) {
+							#line 368 "/home/runner/workspace/zsd/Zsx6.hx"
+							return;
+						}
+						
+						#line 369 "/home/runner/workspace/zsd/Zsx6.hx"
+						seen[c] = ((byte) (1) );
+						list[i] = ((byte) (c) );
+					}
+					
+				}
+				
+				#line 372 "/home/runner/workspace/zsd/Zsx6.hx"
+				int k = used;
+				{
+					#line 373 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g2 = 0;
+					#line 373 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g2 < 256 )) {
+						#line 373 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i1 = _g2++;
+						if (( ((int) (seen[i1]) ) == 0 )) {
+							#line 374 "/home/runner/workspace/zsd/Zsx6.hx"
+							list[k++] = ((byte) (i1) );
+						}
+						
+					}
+					
+				}
+				
+				#line 375 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::zsd._Zsx6.Runs decoder = new global::zsd._Zsx6.Runs(((byte[]) (input) ), ((int) (( ( s.at + 1 ) + used )) ), ((int) (( s.at + size )) ), ((bool) (true) ));
+				if (( decoder.all(line, s.@from, s.n, null, list) &&  ! (decoder.bad)  )) {
+					#line 376 "/home/runner/workspace/zsd/Zsx6.hx"
+					s.len = size;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int sorted(byte[] text, int at, int n, byte[] @out, int to) {
+			unchecked {
+				#line 383 "/home/runner/workspace/zsd/Zsx6.hx"
+				int step = global::zsd.Zsx6.rowStep(n);
+				#line 383 "/home/runner/workspace/zsd/Zsx6.hx"
+				int sides = global::zsd.Zsx6.sidesOf(n);
+				int[] rows = new int[33];
+				#line 385 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] line = new byte[( n + 1 )];
+				int primary = 0;
+				#line 387 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 388 "/home/runner/workspace/zsd/Zsx6.hx"
+					int[] sa = new int[( n + 1 )];
+					primary = global::zsd.Zsx6Sort.transform(text, at, sa, n, rows, step);
+					#line 391 "/home/runner/workspace/zsd/Zsx6.hx"
+					line[0] = text[( ( at + n ) - 1 )];
+					{
+						#line 392 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g = 0;
+						#line 392 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g1 = primary;
+						#line 392 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g < _g1 )) {
+							#line 392 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i = _g++;
+							#line 392 "/home/runner/workspace/zsd/Zsx6.hx"
+							line[( i + 1 )] = ((byte) (( sa[i] & 255 )) );
+						}
+						
+					}
+					
+					#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+					{
+						#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g2 = ( primary + 1 );
+						#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+						int _g3 = n;
+						#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( _g2 < _g3 )) {
+							#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+							int i1 = _g2++;
+							#line 393 "/home/runner/workspace/zsd/Zsx6.hx"
+							line[i1] = ((byte) (( sa[i1] & 255 )) );
+						}
+						
+					}
+					
+				}
+				
+				#line 395 "/home/runner/workspace/zsd/Zsx6.hx"
+				int p = to;
+				{
+					#line 396 "/home/runner/workspace/zsd/Zsx6.hx"
+					int v = ( primary + 1 );
+					#line 396 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[p] = ((byte) (( v & 255 )) );
+					#line 396 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[( p + 1 )] = ((byte) (( ((int) (( ((uint) (v) ) >> 8 )) ) & 255 )) );
+					#line 396 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[( p + 2 )] = ((byte) (( ((int) (( ((uint) (v) ) >> 16 )) ) & 255 )) );
+					#line 396 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[( p + 3 )] = ((byte) (( ((int) (( ((uint) (v) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 397 "/home/runner/workspace/zsd/Zsx6.hx"
+				p += 4;
+				{
+					#line 398 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g4 = 1;
+					#line 398 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g5 = ( (( ( n - 1 ) >> step )) + 1 );
+					#line 398 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g4 < _g5 )) {
+						#line 398 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i2 = _g4++;
+						{
+							#line 399 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v1 = ( rows[i2] + 1 );
+							#line 399 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[p] = ((byte) (( v1 & 255 )) );
+							#line 399 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 1 )] = ((byte) (( ((int) (( ((uint) (v1) ) >> 8 )) ) & 255 )) );
+							#line 399 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 2 )] = ((byte) (( ((int) (( ((uint) (v1) ) >> 16 )) ) & 255 )) );
+							#line 399 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 3 )] = ((byte) (( ((int) (( ((uint) (v1) ) >> 24 )) ) & 255 )) );
+						}
+						
+						#line 400 "/home/runner/workspace/zsd/Zsx6.hx"
+						p += 4;
+					}
+					
+				}
+				
+				#line 402 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::Array<object> list = new global::Array<object>();
+				{
+					#line 403 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g6 = 0;
+					#line 403 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g7 = sides;
+					#line 403 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g6 < _g7 )) {
+						#line 403 "/home/runner/workspace/zsd/Zsx6.hx"
+						int s = _g6++;
+						int start = ((int) (( ( ((double) (n) ) * s ) / sides )) );
+						#line 405 "/home/runner/workspace/zsd/Zsx6.hx"
+						list.push(new global::zsd._Zsx6.Side(((int) (start) ), ((int) (( ((int) (( ( ((double) (n) ) * (( s + 1 )) ) / sides )) ) - start )) )));
+					}
+					
+				}
+				
+				#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6_sorted_407__Fun(list, line), sides);
+				{
+					#line 408 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g8 = 0;
+					#line 408 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g9 = ( sides - 1 );
+					#line 408 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g8 < _g9 )) {
+						#line 408 "/home/runner/workspace/zsd/Zsx6.hx"
+						int s1 = _g8++;
+						{
+							#line 409 "/home/runner/workspace/zsd/Zsx6.hx"
+							int v2 = ((global::zsd._Zsx6.Side) (list[s1]) ).len;
+							#line 409 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[p] = ((byte) (( v2 & 255 )) );
+							#line 409 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 1 )] = ((byte) (( ((int) (( ((uint) (v2) ) >> 8 )) ) & 255 )) );
+							#line 409 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 2 )] = ((byte) (( ((int) (( ((uint) (v2) ) >> 16 )) ) & 255 )) );
+							#line 409 "/home/runner/workspace/zsd/Zsx6.hx"
+							@out[( p + 3 )] = ((byte) (( ((int) (( ((uint) (v2) ) >> 24 )) ) & 255 )) );
+						}
+						
+						#line 410 "/home/runner/workspace/zsd/Zsx6.hx"
+						p += 4;
+					}
+					
+				}
+				
+				#line 412 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 412 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g10 = 0;
+					#line 412 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g10 < list.length )) {
+						#line 412 "/home/runner/workspace/zsd/Zsx6.hx"
+						global::zsd._Zsx6.Side s2 = ((global::zsd._Zsx6.Side) (list[_g10]) );
+						#line 412 "/home/runner/workspace/zsd/Zsx6.hx"
+						 ++ _g10;
+						global::System.Array.Copy(((global::System.Array) (s2.data) ), ((int) (0) ), ((global::System.Array) (@out) ), ((int) (p) ), ((int) (s2.len) ));
+						#line 414 "/home/runner/workspace/zsd/Zsx6.hx"
+						p += s2.len;
+					}
+					
+				}
+				
+				#line 416 "/home/runner/workspace/zsd/Zsx6.hx"
+				return ( p - to );
+			}
+			#line default
+		}
+		
+		
+		public static bool sortedRead(byte[] stream, int at, int streamLength, byte[] result, int to, int len) {
+			unchecked {
+				#line 421 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( ( ( len < 1 ) || ( len > 167772160 ) ) || ( streamLength < 9 ) )) {
+					#line 421 "/home/runner/workspace/zsd/Zsx6.hx"
+					return false;
+				}
+				
+				#line 422 "/home/runner/workspace/zsd/Zsx6.hx"
+				int sides = global::zsd.Zsx6.sidesOf(len);
+				#line 422 "/home/runner/workspace/zsd/Zsx6.hx"
+				int step = global::zsd.Zsx6.rowStep(len);
+				#line 422 "/home/runner/workspace/zsd/Zsx6.hx"
+				int last = ( ( len - 1 ) >> step );
+				int primary = ( ( ( ((int) (stream[at]) ) | ( ((int) (stream[( at + 1 )]) ) << 8 ) ) | ( ((int) (stream[( at + 2 )]) ) << 16 ) ) | ( ((int) (stream[( at + 3 )]) ) << 24 ) );
+				int p = ( at + 4 );
+				#line 424 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( ( primary < 1 ) || ( primary > len ) )) {
+					#line 424 "/home/runner/workspace/zsd/Zsx6.hx"
+					return false;
+				}
+				
+				#line 425 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( streamLength < ( 4 * (( last + sides )) ) )) {
+					#line 425 "/home/runner/workspace/zsd/Zsx6.hx"
+					return false;
+				}
+				
+				#line 426 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] row = new int[33];
+				#line 426 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] goal = new int[33];
+				goal[0] = primary;
+				#line 428 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 428 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g = 1;
+					#line 428 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g1 = ( last + 1 );
+					#line 428 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g < _g1 )) {
+						#line 428 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i = _g++;
+						int v = ( ( ( ((int) (stream[p]) ) | ( ((int) (stream[( p + 1 )]) ) << 8 ) ) | ( ((int) (stream[( p + 2 )]) ) << 16 ) ) | ( ((int) (stream[( p + 3 )]) ) << 24 ) );
+						#line 430 "/home/runner/workspace/zsd/Zsx6.hx"
+						p += 4;
+						if (( ( v < 1 ) || ( v > len ) )) {
+							#line 431 "/home/runner/workspace/zsd/Zsx6.hx"
+							return false;
+						}
+						
+						#line 432 "/home/runner/workspace/zsd/Zsx6.hx"
+						goal[i] = v;
+						row[( i - 1 )] = v;
+					}
+					
+				}
+				
+				#line 435 "/home/runner/workspace/zsd/Zsx6.hx"
+				row[last] = 0;
+				#line 437 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] line = new byte[( len + 1 )];
+				int left = ( ( ( at + streamLength ) - p ) - ( 4 * (( sides - 1 )) ) );
+				#line 439 "/home/runner/workspace/zsd/Zsx6.hx"
+				int @from = ( p + ( 4 * (( sides - 1 )) ) );
+				global::Array<object> list = new global::Array<object>();
+				#line 441 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 441 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g2 = 0;
+					#line 441 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g3 = sides;
+					#line 441 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g2 < _g3 )) {
+						#line 441 "/home/runner/workspace/zsd/Zsx6.hx"
+						int s = _g2++;
+						int start = ((int) (( ( ((double) (len) ) * s ) / sides )) );
+						#line 443 "/home/runner/workspace/zsd/Zsx6.hx"
+						int size = default(int);
+						#line 443 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( s < ( sides - 1 ) )) {
+							#line 443 "/home/runner/workspace/zsd/Zsx6.hx"
+							int at1 = ( p + ( 4 * s ) );
+							#line 443 "/home/runner/workspace/zsd/Zsx6.hx"
+							size = ( ( ( ((int) (stream[at1]) ) | ( ((int) (stream[( at1 + 1 )]) ) << 8 ) ) | ( ((int) (stream[( at1 + 2 )]) ) << 16 ) ) | ( ((int) (stream[( at1 + 3 )]) ) << 24 ) );
+						}
+						else {
+							#line 443 "/home/runner/workspace/zsd/Zsx6.hx"
+							size = left;
+						}
+						
+						#line 444 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( ( size < 0 ) || ( size > left ) )) {
+							#line 444 "/home/runner/workspace/zsd/Zsx6.hx"
+							return false;
+						}
+						
+						#line 445 "/home/runner/workspace/zsd/Zsx6.hx"
+						global::zsd._Zsx6.Side side = new global::zsd._Zsx6.Side(((int) (start) ), ((int) (( ((int) (( ( ((double) (len) ) * (( s + 1 )) ) / sides )) ) - start )) ));
+						side.data = stream;
+						#line 447 "/home/runner/workspace/zsd/Zsx6.hx"
+						side.at = @from;
+						side.len = size;
+						#line 449 "/home/runner/workspace/zsd/Zsx6.hx"
+						list.push(side);
+						@from += size;
+						#line 451 "/home/runner/workspace/zsd/Zsx6.hx"
+						left -= size;
+					}
+					
+				}
+				
+				#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6_sortedRead_453__Fun(list, line), sides);
+				{
+					#line 454 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g4 = 0;
+					#line 454 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g4 < list.length )) {
+						#line 454 "/home/runner/workspace/zsd/Zsx6.hx"
+						global::zsd._Zsx6.Side s1 = ((global::zsd._Zsx6.Side) (list[_g4]) );
+						#line 454 "/home/runner/workspace/zsd/Zsx6.hx"
+						 ++ _g4;
+						if (( s1.len < 0 )) {
+							#line 455 "/home/runner/workspace/zsd/Zsx6.hx"
+							return false;
+						}
+						
+					}
+					
+				}
+				
+				#line 457 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] count = new int[256];
+				#line 457 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] @base = new int[256];
+				#line 457 "/home/runner/workspace/zsd/Zsx6.hx"
+				int sum = 1;
+				#line 457 "/home/runner/workspace/zsd/Zsx6.hx"
+				bool[] big = new bool[]{false};
+				int[][] high = new int[256][];
+				int[] highs = new int[256];
+				#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g5 = 0;
+					#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g6 = len;
+					#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g5 < _g6 )) {
+						#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i1 = _g5++;
+						#line 459 "/home/runner/workspace/zsd/Zsx6.hx"
+						count[((int) (line[i1]) )]++;
+					}
+					
+				}
+				
+				#line 460 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 460 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g7 = 0;
+					#line 460 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g7 < 256 )) {
+						#line 460 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i2 = _g7++;
+						@base[i2] = sum;
+						#line 462 "/home/runner/workspace/zsd/Zsx6.hx"
+						sum += count[i2];
+						if (( count[i2] > 16777216 )) {
+							#line 464 "/home/runner/workspace/zsd/Zsx6.hx"
+							big[0] = true;
+							high[i2] = new int[( count[i2] >> 24 )];
+						}
+						
+						#line 467 "/home/runner/workspace/zsd/Zsx6.hx"
+						count[i2] = 0;
+					}
+					
+				}
+				
+				#line 469 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] next = new int[( len + 1 )];
+				#line 469 "/home/runner/workspace/zsd/Zsx6.hx"
+				int q = 0;
+				{
+					#line 470 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g8 = 0;
+					#line 470 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g9 = ( len + 1 );
+					#line 470 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g8 < _g9 )) {
+						#line 470 "/home/runner/workspace/zsd/Zsx6.hx"
+						int i3 = _g8++;
+						if (( i3 != primary )) {
+							#line 472 "/home/runner/workspace/zsd/Zsx6.hx"
+							int c = ((int) (line[q++]) );
+							int r = count[c]++;
+							#line 474 "/home/runner/workspace/zsd/Zsx6.hx"
+							next[i3] = ( ( r << 8 ) | c );
+							if (( ( r != 0 ) && ( (( r & 16777215 )) == 0 ) )) {
+								#line 475 "/home/runner/workspace/zsd/Zsx6.hx"
+								((int[]) (high[c]) )[highs[c]++] = i3;
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 477 "/home/runner/workspace/zsd/Zsx6.hx"
+				int[] good = new int[33];
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6_sortedRead_478__Fun(to, step, row, result, next, len, last, highs, high, good, goal, big, @base), ( last + 1 ));
+				#line 489 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 489 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g10 = 0;
+					#line 489 "/home/runner/workspace/zsd/Zsx6.hx"
+					int _g11 = ( last + 1 );
+					#line 489 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (( _g10 < _g11 )) {
+						#line 489 "/home/runner/workspace/zsd/Zsx6.hx"
+						int k = _g10++;
+						if (( good[k] == 0 )) {
+							#line 490 "/home/runner/workspace/zsd/Zsx6.hx"
+							return false;
+						}
+						
+					}
+					
+				}
+				
+				#line 491 "/home/runner/workspace/zsd/Zsx6.hx"
+				return true;
+			}
+			#line default
+		}
+		
+		
+		public static int parts(byte[] text, int n, byte[] @out) {
+			unchecked {
+				#line 497 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 497 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[0] = ((byte) (( n & 255 )) );
+					#line 497 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[1] = ((byte) (( ((int) (( ((uint) (n) ) >> 8 )) ) & 255 )) );
+					#line 497 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[2] = ((byte) (( ((int) (( ((uint) (n) ) >> 16 )) ) & 255 )) );
+					#line 497 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[3] = ((byte) (( ((int) (( ((uint) (n) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 498 "/home/runner/workspace/zsd/Zsx6.hx"
+				int len = global::zsd.Zsx6.sorted(text, 0, n, @out, 8);
+				{
+					#line 499 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[4] = ((byte) (( len & 255 )) );
+					#line 499 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[5] = ((byte) (( ((int) (( ((uint) (len) ) >> 8 )) ) & 255 )) );
+					#line 499 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[6] = ((byte) (( ((int) (( ((uint) (len) ) >> 16 )) ) & 255 )) );
+					#line 499 "/home/runner/workspace/zsd/Zsx6.hx"
+					@out[7] = ((byte) (( ((int) (( ((uint) (len) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 500 "/home/runner/workspace/zsd/Zsx6.hx"
+				return ( 8 + len );
+			}
+			#line default
+		}
+		
+		
+		public static global::haxe.io.Bytes encodeBlock(global::haxe.io.Bytes source) {
+			unchecked {
+				#line 505 "/home/runner/workspace/zsd/Zsx6.hx"
+				int length = source.length;
+				if (( ( length < 1 ) || ( length > 50331648 ) )) {
+					#line 506 "/home/runner/workspace/zsd/Zsx6.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown("ZSX: block size out of range")) );
+				}
+				
+				#line 507 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] data = source.b;
+				byte[] words = global::zsd.Zsx6Words.write(data, length);
+				#line 509 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] best = null;
+				#line 509 "/home/runner/workspace/zsd/Zsx6.hx"
+				int size = -1;
+				#line 509 "/home/runner/workspace/zsd/Zsx6.hx"
+				int coded = 0;
+				if (( words != null )) {
+					#line 511 "/home/runner/workspace/zsd/Zsx6.hx"
+					int n = ( words as global::System.Array ).Length;
+					best = new byte[( ( n + (( n >> 3 )) ) + 16384 )];
+					#line 513 "/home/runner/workspace/zsd/Zsx6.hx"
+					size = global::zsd.Zsx6.parts(words, n, best);
+					coded = 1;
+				}
+				
+				#line 517 "/home/runner/workspace/zsd/Zsx6.hx"
+				if (( ( size < 0 ) || ( length < 1048576 ) )) {
+					#line 518 "/home/runner/workspace/zsd/Zsx6.hx"
+					byte[] x = new byte[( ( length + (( length >> 3 )) ) + 16384 )];
+					int n1 = global::zsd.Zsx6.parts(data, length, x);
+					#line 520 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( ( size < 0 ) || ( n1 < size ) )) {
+						#line 521 "/home/runner/workspace/zsd/Zsx6.hx"
+						best = x;
+						size = n1;
+						#line 523 "/home/runner/workspace/zsd/Zsx6.hx"
+						coded = 0;
+					}
+					
+				}
+				
+				#line 526 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::haxe.io.Bytes @out = global::haxe.io.Bytes.alloc(( 20 + size ));
+				byte[] o = @out.b;
+				#line 528 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 528 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[0] = ((byte) (( length & 255 )) );
+					#line 528 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[1] = ((byte) (( ((int) (( ((uint) (length) ) >> 8 )) ) & 255 )) );
+					#line 528 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[2] = ((byte) (( ((int) (( ((uint) (length) ) >> 16 )) ) & 255 )) );
+					#line 528 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[3] = ((byte) (( ((int) (( ((uint) (length) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+					int v = ( size + 4 );
+					#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[4] = ((byte) (( v & 255 )) );
+					#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[5] = ((byte) (( ((int) (( ((uint) (v) ) >> 8 )) ) & 255 )) );
+					#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[6] = ((byte) (( ((int) (( ((uint) (v) ) >> 16 )) ) & 255 )) );
+					#line 529 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[7] = ((byte) (( ((int) (( ((uint) (v) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 530 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 530 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[8] = ((byte) (90) );
+					#line 530 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[9] = ((byte) (83) );
+					#line 530 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[10] = ((byte) (88) );
+					#line 530 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[11] = ((byte) (54) );
+				}
+				
+				#line 531 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 531 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[12] = ((byte) (( coded & 255 )) );
+					#line 531 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[13] = ((byte) (( ((int) (( ((uint) (coded) ) >> 8 )) ) & 255 )) );
+					#line 531 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[14] = ((byte) (( ((int) (( ((uint) (coded) ) >> 16 )) ) & 255 )) );
+					#line 531 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[15] = ((byte) (( ((int) (( ((uint) (coded) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+				{
+					#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+					int v1 = global::zsd.Zsx6.crc(data, length);
+					#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[16] = ((byte) (( v1 & 255 )) );
+					#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[17] = ((byte) (( ((int) (( ((uint) (v1) ) >> 8 )) ) & 255 )) );
+					#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[18] = ((byte) (( ((int) (( ((uint) (v1) ) >> 16 )) ) & 255 )) );
+					#line 532 "/home/runner/workspace/zsd/Zsx6.hx"
+					o[19] = ((byte) (( ((int) (( ((uint) (v1) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 533 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::System.Array.Copy(((global::System.Array) (best) ), ((int) (0) ), ((global::System.Array) (o) ), ((int) (20) ), ((int) (size) ));
+				return @out;
+			}
+			#line default
+		}
+		
+		
+		public static int partsRead(byte[] input, int at, int inLength, byte[] @out) {
+			unchecked {
+				#line 538 "/home/runner/workspace/zsd/Zsx6.hx"
+				int done = 0;
+				while (( inLength > 0 )) {
+					#line 540 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (( inLength < 8 )) {
+						#line 540 "/home/runner/workspace/zsd/Zsx6.hx"
+						return 0;
+					}
+					
+					#line 541 "/home/runner/workspace/zsd/Zsx6.hx"
+					int part = ( ( ( ((int) (input[at]) ) | ( ((int) (input[( at + 1 )]) ) << 8 ) ) | ( ((int) (input[( at + 2 )]) ) << 16 ) ) | ( ((int) (input[( at + 3 )]) ) << 24 ) );
+					#line 541 "/home/runner/workspace/zsd/Zsx6.hx"
+					int at1 = ( at + 4 );
+					#line 541 "/home/runner/workspace/zsd/Zsx6.hx"
+					int len = ( ( ( ((int) (input[at1]) ) | ( ((int) (input[( at1 + 1 )]) ) << 8 ) ) | ( ((int) (input[( at1 + 2 )]) ) << 16 ) ) | ( ((int) (input[( at1 + 3 )]) ) << 24 ) );
+					at += 8;
+					#line 543 "/home/runner/workspace/zsd/Zsx6.hx"
+					inLength -= 8;
+					if (( ( ( ( part < 0 ) || ( len < 0 ) ) || ( part > ( ( @out as global::System.Array ).Length - done ) ) ) || ( len > inLength ) )) {
+						#line 544 "/home/runner/workspace/zsd/Zsx6.hx"
+						return 0;
+					}
+					
+					#line 545 "/home/runner/workspace/zsd/Zsx6.hx"
+					if ( ! (global::zsd.Zsx6.sortedRead(input, at, len, @out, done, part)) ) {
+						#line 545 "/home/runner/workspace/zsd/Zsx6.hx"
+						return 0;
+					}
+					
+					#line 546 "/home/runner/workspace/zsd/Zsx6.hx"
+					done += part;
+					at += len;
+					#line 548 "/home/runner/workspace/zsd/Zsx6.hx"
+					inLength -= len;
+				}
+				
+				#line 550 "/home/runner/workspace/zsd/Zsx6.hx"
+				return done;
+			}
+			#line default
+		}
+		
+		
+		public static global::haxe.io.Bytes decodeBlock(global::haxe.io.Bytes block, int expected) {
+			unchecked {
+				#line 555 "/home/runner/workspace/zsd/Zsx6.hx"
+				string bad = "ZSX: damaged or unsupported block";
+				if (( block.length < 21 )) {
+					#line 556 "/home/runner/workspace/zsd/Zsx6.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown(bad)) );
+				}
+				
+				#line 557 "/home/runner/workspace/zsd/Zsx6.hx"
+				byte[] data = block.b;
+				int length = ( ( ( ((int) (data[0]) ) | ( ((int) (data[1]) ) << 8 ) ) | ( ((int) (data[2]) ) << 16 ) ) | ( ((int) (data[3]) ) << 24 ) );
+				int streamLength = ( block.length - 16 );
+				#line 559 "/home/runner/workspace/zsd/Zsx6.hx"
+				int words = ( ( ( ((int) (data[12]) ) | ( ((int) (data[13]) ) << 8 ) ) | ( ((int) (data[14]) ) << 16 ) ) | ( ((int) (data[15]) ) << 24 ) );
+				if (( ( ( ( ( ( (( ( ( ((int) (data[8]) ) | ( ((int) (data[9]) ) << 8 ) ) | ( ((int) (data[10]) ) << 16 ) ) | ( ((int) (data[11]) ) << 24 ) )) != 911758170 ) || ( length != expected ) ) || ( length < 1 ) ) || ( length > 50331648 ) ) || ( (( ( ( ((int) (data[4]) ) | ( ((int) (data[5]) ) << 8 ) ) | ( ((int) (data[6]) ) << 16 ) ) | ( ((int) (data[7]) ) << 24 ) )) != streamLength ) ) || ( ( words != 0 ) && ( words != 1 ) ) )) {
+					#line 561 "/home/runner/workspace/zsd/Zsx6.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown(bad)) );
+				}
+				
+				#line 562 "/home/runner/workspace/zsd/Zsx6.hx"
+				global::haxe.io.Bytes plain = global::haxe.io.Bytes.alloc(length);
+				byte[] target = plain.b;
+				#line 564 "/home/runner/workspace/zsd/Zsx6.hx"
+				bool ok = false;
+				if (( words == 0 )) {
+					#line 566 "/home/runner/workspace/zsd/Zsx6.hx"
+					ok = ( global::zsd.Zsx6.partsRead(data, 20, ( streamLength - 4 ), target) == length );
+				}
+				else {
+					#line 569 "/home/runner/workspace/zsd/Zsx6.hx"
+					byte[] text = new byte[( length + 1 )];
+					int n = global::zsd.Zsx6.partsRead(data, 20, ( streamLength - 4 ), text);
+					#line 571 "/home/runner/workspace/zsd/Zsx6.hx"
+					ok = ( ( n > 0 ) && global::zsd.Zsx6Words.read(text, n, target) );
+				}
+				
+				#line 573 "/home/runner/workspace/zsd/Zsx6.hx"
+				if ((  ! (ok)  || ( global::zsd.Zsx6.crc(target, length) != (( ( ( ((int) (data[16]) ) | ( ((int) (data[17]) ) << 8 ) ) | ( ((int) (data[18]) ) << 16 ) ) | ( ((int) (data[19]) ) << 24 ) )) ) )) {
+					#line 573 "/home/runner/workspace/zsd/Zsx6.hx"
+					throw ((global::System.Exception) (global::haxe.Exception.thrown(bad)) );
+				}
+				
+				#line 574 "/home/runner/workspace/zsd/Zsx6.hx"
+				return plain;
+			}
+			#line default
+		}
+		
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6_crew_240__Fun : global::haxe.lang.Function {
+		
+		public Zsx6_crew_240__Fun(global::haxe.lang.Function work, int[] next, int jobs, global::Array<string> failure) : base(0, 0) {
+			#line 241 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.work = work;
+			#line 241 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.next = next;
+			#line 241 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.jobs = jobs;
+			#line 241 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.failure = failure;
+		}
+		#line default
+		
+		public override object __hx_invoke0_o() {
+			unchecked {
+				#line 242 "/home/runner/workspace/zsd/Zsx6.hx"
+				try {
+					#line 242 "/home/runner/workspace/zsd/Zsx6.hx"
+					while (true) {
+						#line 243 "/home/runner/workspace/zsd/Zsx6.hx"
+						int job = 0;
+						lock(this.next){
+							#line 245 "/home/runner/workspace/zsd/Zsx6.hx"
+							job = ( this.next[0] + 1 );
+							this.next[0] = job;
+						}
+						;
+						#line 248 "/home/runner/workspace/zsd/Zsx6.hx"
+						if (( job >= this.jobs )) {
+							#line 248 "/home/runner/workspace/zsd/Zsx6.hx"
+							break;
+						}
+						
+						#line 249 "/home/runner/workspace/zsd/Zsx6.hx"
+						this.work.__hx_invoke1_o(((double) (job) ), global::haxe.lang.Runtime.undefined);
+					}
+					
+				}
+				catch (global::System.Exception _g){
+					#line 251 "/home/runner/workspace/zsd/Zsx6.hx"
+					object e = ((object) (global::haxe.Exception.caught(_g).unwrap()) );
+					this.failure.push(global::Std.@string(e));
+				}
+				
+				
+				#line 241 "/home/runner/workspace/zsd/Zsx6.hx"
+				return null;
+			}
+			#line default
+		}
+		
+		
+		public global::haxe.lang.Function work;
+		
+		public int[] next;
+		
+		public int jobs;
+		
+		public global::Array<string> failure;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6_crew_257__Fun : global::haxe.lang.Function {
+		
+		public Zsx6_crew_257__Fun(global::haxe.lang.Function run) : base(0, 0) {
+			#line 257 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.run = run;
+		}
+		#line default
+		
+		public override object __hx_invoke0_o() {
+			#line 257 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.Delegate();
+			#line 257 "/home/runner/workspace/zsd/Zsx6.hx"
+			return null;
+		}
+		#line default
+		
+		public void Delegate() {
+			#line 257 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.run.__hx_invoke0_o();
+		}
+		#line default
+		
+		public global::haxe.lang.Function run;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6_sorted_407__Fun : global::haxe.lang.Function {
+		
+		public Zsx6_sorted_407__Fun(global::Array<object> list, byte[] line) : base(1, 0) {
+			#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.list = list;
+			#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.line = line;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+			int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+			global::zsd.Zsx6.writeSide(this.line, ((global::zsd._Zsx6.Side) (this.list[job]) ));
+			#line 407 "/home/runner/workspace/zsd/Zsx6.hx"
+			return null;
+		}
+		#line default
+		
+		public global::Array<object> list;
+		
+		public byte[] line;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6_sortedRead_453__Fun : global::haxe.lang.Function {
+		
+		public Zsx6_sortedRead_453__Fun(global::Array<object> list, byte[] line) : base(1, 0) {
+			#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.list = list;
+			#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.line = line;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+			int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+			global::zsd.Zsx6.readSide(this.line, ((global::zsd._Zsx6.Side) (this.list[job]) ));
+			#line 453 "/home/runner/workspace/zsd/Zsx6.hx"
+			return null;
+		}
+		#line default
+		
+		public global::Array<object> list;
+		
+		public byte[] line;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6_sortedRead_478__Fun : global::haxe.lang.Function {
+		
+		public Zsx6_sortedRead_478__Fun(int to, int step, int[] row, byte[] result, int[] next, int len, int last, int[] highs, int[][] high, int[] good, int[] goal, bool[] big, int[] @base) : base(1, 0) {
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.to = to;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.step = step;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.row = row;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.result = result;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.next = next;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.len = len;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.last = last;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.highs = highs;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.high = high;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.good = good;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.goal = goal;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.big = big;
+			#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+			this.@base = @base;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			unchecked {
+				#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+				int k = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+				int start = ( k << this.step );
+				int i = ( (( k == this.last )) ? (this.len) : (( ( k + 1 ) << this.step )) );
+				int r = this.row[k];
+				#line 480 "/home/runner/workspace/zsd/Zsx6.hx"
+				while (( i-- > start )) {
+					#line 481 "/home/runner/workspace/zsd/Zsx6.hx"
+					int x = this.next[r];
+					#line 481 "/home/runner/workspace/zsd/Zsx6.hx"
+					int c = ( x & 255 );
+					#line 481 "/home/runner/workspace/zsd/Zsx6.hx"
+					int h = 0;
+					this.result[( this.to + i )] = ((byte) (c) );
+					#line 483 "/home/runner/workspace/zsd/Zsx6.hx"
+					if (this.big[0]) {
+						#line 484 "/home/runner/workspace/zsd/Zsx6.hx"
+						while (( ( h < this.highs[c] ) && ( r >= ((int[]) (this.high[c]) )[h] ) )) {
+							#line 484 "/home/runner/workspace/zsd/Zsx6.hx"
+							 ++ h;
+						}
+						
+					}
+					
+					#line 485 "/home/runner/workspace/zsd/Zsx6.hx"
+					r = ( ( this.@base[c] + (((int) (( ((uint) (x) ) >> 8 )) )) ) + (( h << 24 )) );
+				}
+				
+				#line 487 "/home/runner/workspace/zsd/Zsx6.hx"
+				this.good[k] = ( (( r == this.goal[k] )) ? (1) : (0) );
+				#line 478 "/home/runner/workspace/zsd/Zsx6.hx"
+				return null;
+			}
+			#line default
+		}
+		
+		
+		public int to;
+		
+		public int step;
+		
+		public int[] row;
+		
+		public byte[] result;
+		
+		public int[] next;
+		
+		public int len;
+		
+		public int last;
+		
+		public int[] highs;
+		
+		public int[][] high;
+		
+		public int[] good;
+		
+		public int[] goal;
+		
+		public bool[] big;
+		
+		public int[] @base;
+		
+	}
+}
+
+
+
+// ----- Haxe generated file: zsd/Zsx6Sort.cs -----
+// Generated by Haxe 4.3.6
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Sort : global::haxe.lang.HxObject {
+		
+		public Zsx6Sort(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Zsx6Sort() {
+			#line 13 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+			global::zsd.Zsx6Sort.__hx_ctor_zsd_Zsx6Sort(this);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd_Zsx6Sort(global::zsd.Zsx6Sort __hx_this) {
+		}
+		
+		
+		public static void bucket(int[] c, int[] b, int k, bool end) {
+			#line 15 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+			int sum = 0;
+			{
+				#line 16 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int _g = 0;
+				#line 16 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int _g1 = k;
+				#line 16 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( _g < _g1 )) {
+					#line 16 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int i = _g++;
+					int n = c[i];
+					#line 18 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					sum += n;
+					b[i] = ( (end) ? (sum) : (( sum - n )) );
+				}
+				
+			}
+			
+		}
+		#line default
+		
+		public static void sortInt(int[] sa, int at, int[] c, int[] b, int n, int k) {
+			unchecked {
+				#line 26 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, false);
+				int j = ( n - 1 );
+				#line 28 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = 0;
+				int c1 = sa[( at + j )];
+				#line 30 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int x = b[c1];
+				 -- j;
+				#line 32 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				sa[x++] = ( (( sa[( at + j )] < c1 )) ? ( ~ (j) ) : (j) );
+				{
+					#line 33 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 33 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = n;
+					#line 33 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 33 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i = _g++;
+						j = sa[i];
+						#line 35 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( j > 0 )) {
+							#line 36 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = sa[( at + j )];
+							if (( c0 != c1 )) {
+								#line 37 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								b[c1] = x;
+								#line 37 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 37 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								x = b[c1];
+							}
+							
+							#line 38 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 -- j;
+							sa[x++] = ( (( sa[( at + j )] < c1 )) ? ( ~ (j) ) : (j) );
+							#line 40 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[i] = 0;
+						}
+						else if (( j < 0 )) {
+							#line 41 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[i] =  ~ (j) ;
+						}
+						
+					}
+					
+				}
+				
+				#line 43 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				c1 = 0;
+				#line 45 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				x = b[c1];
+				int i1 = ( n - 1 );
+				#line 47 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i1 >= 0 )) {
+					#line 48 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = sa[i1];
+					if (( j > 0 )) {
+						#line 50 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = sa[( at + j )];
+						if (( c0 != c1 )) {
+							#line 51 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							b[c1] = x;
+							#line 51 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 51 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							x = b[c1];
+						}
+						
+						#line 52 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- j;
+						sa[ -- x] = ( (( sa[( at + j )] > c1 )) ? ( ~ ((( j + 1 ))) ) : (j) );
+						#line 54 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i1] = 0;
+					}
+					
+					#line 56 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 -- i1;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int nameInt(int[] sa, int at, int n, int m) {
+			unchecked {
+				#line 61 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int i = 0;
+				#line 61 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int j = 0;
+				#line 61 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int p = sa[0];
+				#line 61 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = 0;
+				#line 61 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c1 = 0;
+				while (( p < 0 )) {
+					#line 62 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					sa[i] =  ~ (p) ;
+					#line 62 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 ++ i;
+					#line 62 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					p = sa[i];
+				}
+				
+				#line 63 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( i < m )) {
+					#line 64 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = i;
+					 ++ i;
+					#line 66 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (true) {
+						#line 67 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						p = sa[i];
+						if (( p < 0 )) {
+							#line 69 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[j++] =  ~ (p) ;
+							sa[i] = 0;
+							#line 71 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( j == m )) {
+								#line 71 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+						}
+						
+						#line 73 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 ++ i;
+					}
+					
+				}
+				
+				#line 76 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				i = ( n - 1 );
+				j = ( n - 1 );
+				#line 78 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				c0 = sa[( ( at + n ) - 1 )];
+				do {
+					#line 79 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = c0;
+					#line 79 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if ((  -- i < 0 )) {
+						#line 79 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						break;
+					}
+					
+					#line 79 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c0 = sa[( at + i )];
+				}
+				while (( c0 >= c1 ));
+				#line 80 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i >= 0 )) {
+					#line 81 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 81 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 81 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i < 0 )) {
+							#line 81 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 81 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = sa[( at + i )];
+					}
+					while (( c0 <= c1 ));
+					#line 82 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if (( i >= 0 )) {
+						#line 83 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[( m + (( ( i + 1 ) >> 1 )) )] = ( j - i );
+						j = ( i + 1 );
+						#line 85 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 85 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 85 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i < 0 )) {
+								#line 85 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 85 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = sa[( at + i )];
+						}
+						while (( c0 >= c1 ));
+					}
+					
+				}
+				
+				#line 88 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int name = 0;
+				#line 88 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int q = n;
+				#line 88 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int qlen = 0;
+				{
+					#line 89 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 89 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = m;
+					#line 89 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 89 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int s = _g++;
+						p = sa[s];
+						#line 91 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int plen = sa[( m + (( p >> 1 )) )];
+						bool diff = true;
+						#line 93 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( ( plen == qlen ) && ( ( q + plen ) < n ) )) {
+							#line 94 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							j = 0;
+							while (( ( j < plen ) && ( sa[( ( at + p ) + j )] == sa[( ( at + q ) + j )] ) )) {
+								#line 95 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								 ++ j;
+							}
+							
+							#line 96 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( j == plen )) {
+								#line 96 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								diff = false;
+							}
+							
+						}
+						
+						#line 98 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (diff) {
+							#line 98 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 ++ name;
+							#line 98 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							q = p;
+							#line 98 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							qlen = plen;
+						}
+						
+						#line 99 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[( m + (( p >> 1 )) )] = name;
+					}
+					
+				}
+				
+				#line 101 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				return name;
+			}
+			#line default
+		}
+		
+		
+		public static void saisInt(int[] sa, int at, int fs, int n, int k) {
+			unchecked {
+				#line 106 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int[] c = new int[k];
+				#line 106 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int[] b = new int[k];
+				{
+					#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = n;
+					#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i = _g++;
+						#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int sa1 = sa[( at + i )];
+						#line 107 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c[sa1]++;
+					}
+					
+				}
+				
+				#line 108 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				{
+					#line 109 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g2 = 0;
+					#line 109 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g3 = n;
+					#line 109 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g2 < _g3 )) {
+						#line 109 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i1 = _g2++;
+						#line 109 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i1] = 0;
+					}
+					
+				}
+				
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int x = -1;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int i2 = ( n - 1 );
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int j = n;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int m = 0;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = sa[( ( at + n ) - 1 )];
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c1 = 0;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int p = 0;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int q = 0;
+				#line 110 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int name = 0;
+				do {
+					#line 111 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = c0;
+					#line 111 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if ((  -- i2 < 0 )) {
+						#line 111 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						break;
+					}
+					
+					#line 111 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c0 = sa[( at + i2 )];
+				}
+				while (( c0 >= c1 ));
+				#line 112 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i2 >= 0 )) {
+					#line 113 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 113 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 113 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i2 < 0 )) {
+							#line 113 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 113 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = sa[( at + i2 )];
+					}
+					while (( c0 <= c1 ));
+					#line 114 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if (( i2 >= 0 )) {
+						#line 115 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( x >= 0 )) {
+							#line 115 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[x] = j;
+						}
+						
+						#line 116 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						x =  -- b[c1];
+						j = i2;
+						#line 118 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 ++ m;
+						do {
+							#line 119 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 119 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i2 < 0 )) {
+								#line 119 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 119 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = sa[( at + i2 )];
+						}
+						while (( c0 >= c1 ));
+					}
+					
+				}
+				
+				#line 122 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( m > 1 )) {
+					#line 123 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.sortInt(sa, at, c, b, n, k);
+					name = global::zsd.Zsx6Sort.nameInt(sa, at, n, m);
+				}
+				else if (( m == 1 )) {
+					#line 126 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					sa[x] = ( j + 1 );
+					name = 1;
+				}
+				
+				#line 130 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( name < m )) {
+					#line 131 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int room = ( ( n + fs ) - ( m * 2 ) );
+					int ra = ( m + room );
+					#line 133 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					i2 = ( ( m + (( n >> 1 )) ) - 1 );
+					j = ( m - 1 );
+					#line 135 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( i2 >= m )) {
+						#line 136 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( sa[i2] != 0 )) {
+							#line 136 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[( ra + j-- )] = ( sa[i2] - 1 );
+						}
+						
+						#line 137 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- i2;
+					}
+					
+					#line 139 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.saisInt(sa, ra, room, m, name);
+					i2 = ( n - 1 );
+					#line 141 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = ( m - 1 );
+					c0 = sa[( ( at + n ) - 1 )];
+					#line 143 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 143 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 143 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i2 < 0 )) {
+							#line 143 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 143 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = sa[( at + i2 )];
+					}
+					while (( c0 >= c1 ));
+					#line 144 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( i2 >= 0 )) {
+						#line 145 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 145 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 145 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i2 < 0 )) {
+								#line 145 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 145 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = sa[( at + i2 )];
+						}
+						while (( c0 <= c1 ));
+						#line 146 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( i2 >= 0 )) {
+							#line 147 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[( ra + j-- )] = ( i2 + 1 );
+							do {
+								#line 148 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 148 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								if ((  -- i2 < 0 )) {
+									#line 148 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+									break;
+								}
+								
+								#line 148 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c0 = sa[( at + i2 )];
+							}
+							while (( c0 >= c1 ));
+						}
+						
+					}
+					
+					#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					{
+						#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int _g4 = 0;
+						#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int _g5 = m;
+						#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						while (( _g4 < _g5 )) {
+							#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							int s = _g4++;
+							#line 151 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[s] = sa[( ra + sa[s] )];
+						}
+						
+					}
+					
+				}
+				
+				#line 154 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( m > 1 )) {
+					#line 155 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.bucket(c, b, k, true);
+					i2 = ( m - 1 );
+					#line 157 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = n;
+					p = sa[( m - 1 )];
+					#line 159 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = sa[( at + p )];
+					do {
+						#line 161 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = c1;
+						q = b[c0];
+						#line 163 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						while (( q < j )) {
+							#line 163 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- j] = 0;
+						}
+						
+						#line 164 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 165 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- j] = p;
+							if ((  -- i2 < 0 )) {
+								#line 166 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 167 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							p = sa[i2];
+							c1 = sa[( at + p )];
+						}
+						while (( c1 == c0 ));
+					}
+					while (( i2 >= 0 ));
+					#line 171 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( j > 0 )) {
+						#line 171 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[ -- j] = 0;
+					}
+					
+				}
+				
+				#line 173 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, false);
+				j = ( n - 1 );
+				#line 175 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				c1 = sa[( at + j )];
+				x = b[c1];
+				#line 177 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				sa[x++] = ( (( ( j > 0 ) && ( sa[( ( at + j ) - 1 )] < c1 ) )) ? ( ~ (j) ) : (j) );
+				{
+					#line 178 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g6 = 0;
+					#line 178 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g7 = n;
+					#line 178 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g6 < _g7 )) {
+						#line 178 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int s1 = _g6++;
+						j = sa[s1];
+						#line 180 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[s1] =  ~ (j) ;
+						if (( j > 0 )) {
+							#line 182 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 -- j;
+							c0 = sa[( at + j )];
+							#line 184 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( c0 != c1 )) {
+								#line 184 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								b[c1] = x;
+								#line 184 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 184 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								x = b[c1];
+							}
+							
+							#line 185 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[x++] = ( (( ( j > 0 ) && ( sa[( ( at + j ) - 1 )] < c1 ) )) ? ( ~ (j) ) : (j) );
+						}
+						
+					}
+					
+				}
+				
+				#line 188 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				c1 = 0;
+				#line 190 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				x = b[c1];
+				i2 = ( n - 1 );
+				#line 192 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i2 >= 0 )) {
+					#line 193 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = sa[i2];
+					if (( j > 0 )) {
+						#line 195 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- j;
+						c0 = sa[( at + j )];
+						#line 197 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( c0 != c1 )) {
+							#line 197 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							b[c1] = x;
+							#line 197 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 197 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							x = b[c1];
+						}
+						
+						#line 198 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[ -- x] = ( (( ( j == 0 ) || ( sa[( ( at + j ) - 1 )] > c1 ) )) ? ( ~ (j) ) : (j) );
+					}
+					else {
+						#line 199 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i2] =  ~ (j) ;
+					}
+					
+					#line 200 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 -- i2;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static void sortByte(byte[] t, int at, int[] sa, int[] c, int[] b, int n, int k) {
+			unchecked {
+				#line 207 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, false);
+				int j = ( n - 1 );
+				#line 209 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = 0;
+				int c1 = ((int) (t[( at + j )]) );
+				#line 211 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int x = b[c1];
+				 -- j;
+				#line 213 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				sa[x++] = ( (( ((int) (t[( at + j )]) ) < c1 )) ? ( ~ (j) ) : (j) );
+				{
+					#line 214 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 214 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = n;
+					#line 214 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 214 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i = _g++;
+						j = sa[i];
+						#line 216 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( j > 0 )) {
+							#line 217 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = ((int) (t[( at + j )]) );
+							if (( c0 != c1 )) {
+								#line 218 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								b[c1] = x;
+								#line 218 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 218 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								x = b[c1];
+							}
+							
+							#line 219 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 -- j;
+							sa[x++] = ( (( ((int) (t[( at + j )]) ) < c1 )) ? ( ~ (j) ) : (j) );
+							#line 221 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[i] = 0;
+						}
+						else if (( j < 0 )) {
+							#line 222 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[i] =  ~ (j) ;
+						}
+						
+					}
+					
+				}
+				
+				#line 224 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				c1 = 0;
+				#line 226 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				x = b[c1];
+				int i1 = ( n - 1 );
+				#line 228 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i1 >= 0 )) {
+					#line 229 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = sa[i1];
+					if (( j > 0 )) {
+						#line 231 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = ((int) (t[( at + j )]) );
+						if (( c0 != c1 )) {
+							#line 232 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							b[c1] = x;
+							#line 232 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 232 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							x = b[c1];
+						}
+						
+						#line 233 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- j;
+						sa[ -- x] = ( (( ((int) (t[( at + j )]) ) > c1 )) ? ( ~ ((( j + 1 ))) ) : (j) );
+						#line 235 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i1] = 0;
+					}
+					
+					#line 237 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 -- i1;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int nameByte(byte[] t, int at, int[] sa, int n, int m) {
+			unchecked {
+				#line 242 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int i = 0;
+				#line 242 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int j = 0;
+				#line 242 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int p = sa[0];
+				#line 242 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = 0;
+				#line 242 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c1 = 0;
+				while (( p < 0 )) {
+					#line 243 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					sa[i] =  ~ (p) ;
+					#line 243 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 ++ i;
+					#line 243 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					p = sa[i];
+				}
+				
+				#line 244 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( i < m )) {
+					#line 245 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = i;
+					 ++ i;
+					#line 247 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (true) {
+						#line 248 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						p = sa[i];
+						if (( p < 0 )) {
+							#line 250 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[j++] =  ~ (p) ;
+							sa[i] = 0;
+							#line 252 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( j == m )) {
+								#line 252 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+						}
+						
+						#line 254 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 ++ i;
+					}
+					
+				}
+				
+				#line 257 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				i = ( n - 1 );
+				j = ( n - 1 );
+				#line 259 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				c0 = ((int) (t[( ( at + n ) - 1 )]) );
+				do {
+					#line 260 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = c0;
+					#line 260 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if ((  -- i < 0 )) {
+						#line 260 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						break;
+					}
+					
+					#line 260 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c0 = ((int) (t[( at + i )]) );
+				}
+				while (( c0 >= c1 ));
+				#line 261 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i >= 0 )) {
+					#line 262 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 262 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 262 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i < 0 )) {
+							#line 262 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 262 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = ((int) (t[( at + i )]) );
+					}
+					while (( c0 <= c1 ));
+					#line 263 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if (( i >= 0 )) {
+						#line 264 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[( m + (( ( i + 1 ) >> 1 )) )] = ( j - i );
+						j = ( i + 1 );
+						#line 266 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 266 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 266 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i < 0 )) {
+								#line 266 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 266 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = ((int) (t[( at + i )]) );
+						}
+						while (( c0 >= c1 ));
+					}
+					
+				}
+				
+				#line 269 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int name = 0;
+				#line 269 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int q = n;
+				#line 269 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int qlen = 0;
+				{
+					#line 270 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 270 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = m;
+					#line 270 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 270 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int s = _g++;
+						p = sa[s];
+						#line 272 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int plen = sa[( m + (( p >> 1 )) )];
+						bool diff = true;
+						#line 274 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( ( plen == qlen ) && ( ( q + plen ) < n ) )) {
+							#line 275 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							j = 0;
+							while (( ( j < plen ) && ( ((int) (t[( ( at + p ) + j )]) ) == ((int) (t[( ( at + q ) + j )]) ) ) )) {
+								#line 276 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								 ++ j;
+							}
+							
+							#line 277 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( j == plen )) {
+								#line 277 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								diff = false;
+							}
+							
+						}
+						
+						#line 279 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (diff) {
+							#line 279 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 ++ name;
+							#line 279 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							q = p;
+							#line 279 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							qlen = plen;
+						}
+						
+						#line 280 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[( m + (( p >> 1 )) )] = name;
+					}
+					
+				}
+				
+				#line 282 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				return name;
+			}
+			#line default
+		}
+		
+		
+		public static int transform(byte[] t, int at, int[] sa, int n, int[] rows, int step) {
+			unchecked {
+				#line 290 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int k = 256;
+				#line 290 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int mask = ( (( 1 << step )) - 1 );
+				int[] c = new int[k];
+				int[] b = new int[k];
+				#line 292 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int primary = 0;
+				{
+					#line 293 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g = 0;
+					#line 293 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g1 = n;
+					#line 293 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g < _g1 )) {
+						#line 293 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i = _g++;
+						#line 293 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c[((int) (t[( at + i )]) )]++;
+					}
+					
+				}
+				
+				#line 294 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				{
+					#line 295 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g2 = 0;
+					#line 295 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g3 = n;
+					#line 295 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g2 < _g3 )) {
+						#line 295 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int i1 = _g2++;
+						#line 295 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i1] = 0;
+					}
+					
+				}
+				
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int x = -1;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int i2 = ( n - 1 );
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int j = n;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int m = 0;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c0 = ((int) (t[( ( at + n ) - 1 )]) );
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int c1 = 0;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int p = 0;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int q = 0;
+				#line 296 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				int name = 0;
+				do {
+					#line 297 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = c0;
+					#line 297 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if ((  -- i2 < 0 )) {
+						#line 297 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						break;
+					}
+					
+					#line 297 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c0 = ((int) (t[( at + i2 )]) );
+				}
+				while (( c0 >= c1 ));
+				#line 298 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i2 >= 0 )) {
+					#line 299 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 299 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 299 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i2 < 0 )) {
+							#line 299 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 299 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = ((int) (t[( at + i2 )]) );
+					}
+					while (( c0 <= c1 ));
+					#line 300 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					if (( i2 >= 0 )) {
+						#line 301 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( x >= 0 )) {
+							#line 301 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[x] = j;
+						}
+						
+						#line 302 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						x =  -- b[c1];
+						j = i2;
+						#line 304 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 ++ m;
+						do {
+							#line 305 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 305 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i2 < 0 )) {
+								#line 305 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 305 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = ((int) (t[( at + i2 )]) );
+						}
+						while (( c0 >= c1 ));
+					}
+					
+				}
+				
+				#line 308 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( m > 1 )) {
+					#line 309 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.sortByte(t, at, sa, c, b, n, k);
+					name = global::zsd.Zsx6Sort.nameByte(t, at, sa, n, m);
+				}
+				else if (( m == 1 )) {
+					#line 312 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					sa[x] = ( j + 1 );
+					name = 1;
+				}
+				
+				#line 315 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( name < m )) {
+					#line 316 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int room = ( n - ( m * 2 ) );
+					int ra = ( m + room );
+					#line 318 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					i2 = ( ( m + (( n >> 1 )) ) - 1 );
+					j = ( m - 1 );
+					#line 320 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( i2 >= m )) {
+						#line 321 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( sa[i2] != 0 )) {
+							#line 321 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[( ra + j-- )] = ( sa[i2] - 1 );
+						}
+						
+						#line 322 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- i2;
+					}
+					
+					#line 324 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.saisInt(sa, ra, room, m, name);
+					i2 = ( n - 1 );
+					#line 326 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = ( m - 1 );
+					c0 = ((int) (t[( ( at + n ) - 1 )]) );
+					#line 328 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					do {
+						#line 328 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c1 = c0;
+						#line 328 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if ((  -- i2 < 0 )) {
+							#line 328 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							break;
+						}
+						
+						#line 328 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = ((int) (t[( at + i2 )]) );
+					}
+					while (( c0 >= c1 ));
+					#line 329 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( i2 >= 0 )) {
+						#line 330 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 330 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 330 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if ((  -- i2 < 0 )) {
+								#line 330 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 330 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c0 = ((int) (t[( at + i2 )]) );
+						}
+						while (( c0 <= c1 ));
+						#line 331 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( i2 >= 0 )) {
+							#line 332 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[( ra + j-- )] = ( i2 + 1 );
+							do {
+								#line 333 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 333 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								if ((  -- i2 < 0 )) {
+									#line 333 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+									break;
+								}
+								
+								#line 333 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c0 = ((int) (t[( at + i2 )]) );
+							}
+							while (( c0 >= c1 ));
+						}
+						
+					}
+					
+					#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					{
+						#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int _g4 = 0;
+						#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int _g5 = m;
+						#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						while (( _g4 < _g5 )) {
+							#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							int s = _g4++;
+							#line 336 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[s] = sa[( ra + sa[s] )];
+						}
+						
+					}
+					
+				}
+				
+				#line 338 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				if (( m > 1 )) {
+					#line 339 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					global::zsd.Zsx6Sort.bucket(c, b, k, true);
+					i2 = ( m - 1 );
+					#line 341 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = n;
+					p = sa[( m - 1 )];
+					#line 343 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					c1 = ((int) (t[( at + p )]) );
+					do {
+						#line 345 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						c0 = c1;
+						q = b[c0];
+						#line 347 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						while (( q < j )) {
+							#line 347 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- j] = 0;
+						}
+						
+						#line 348 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						do {
+							#line 349 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- j] = p;
+							if ((  -- i2 < 0 )) {
+								#line 350 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								break;
+							}
+							
+							#line 351 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							p = sa[i2];
+							c1 = ((int) (t[( at + p )]) );
+						}
+						while (( c1 == c0 ));
+					}
+					while (( i2 >= 0 ));
+					#line 355 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( j > 0 )) {
+						#line 355 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[ -- j] = 0;
+					}
+					
+				}
+				
+				#line 357 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, false);
+				j = ( n - 1 );
+				#line 359 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				c1 = ((int) (t[( at + j )]) );
+				x = b[c1];
+				#line 361 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				sa[x++] = ( (( ( j > 0 ) && ( ((int) (t[( ( at + j ) - 1 )]) ) < c1 ) )) ? ( ~ (j) ) : (j) );
+				{
+					#line 362 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g6 = 0;
+					#line 362 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					int _g7 = n;
+					#line 362 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					while (( _g6 < _g7 )) {
+						#line 362 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int s1 = _g6++;
+						j = sa[s1];
+						#line 364 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( j > 0 )) {
+							#line 365 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							if (( (( j & mask )) == 0 )) {
+								#line 365 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								rows[( j >> step )] = s1;
+							}
+							
+							#line 366 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							 -- j;
+							c0 = ((int) (t[( at + j )]) );
+							#line 368 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[s1] =  ~ (c0) ;
+							if (( c0 != c1 )) {
+								#line 369 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								b[c1] = x;
+								#line 369 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								c1 = c0;
+								#line 369 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								x = b[c1];
+							}
+							
+							#line 370 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[x++] = ( (( ( j > 0 ) && ( ((int) (t[( ( at + j ) - 1 )]) ) < c1 ) )) ? ( ~ (j) ) : (j) );
+						}
+						else if (( j != 0 )) {
+							#line 371 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[s1] =  ~ (j) ;
+						}
+						
+					}
+					
+				}
+				
+				#line 373 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				global::zsd.Zsx6Sort.bucket(c, b, k, true);
+				c1 = 0;
+				#line 375 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				x = b[c1];
+				i2 = ( n - 1 );
+				#line 377 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				while (( i2 >= 0 )) {
+					#line 378 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					j = sa[i2];
+					if (( j > 0 )) {
+						#line 380 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						if (( (( j & mask )) == 0 )) {
+							#line 380 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							rows[( j >> step )] = i2;
+						}
+						
+						#line 381 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						 -- j;
+						c0 = ((int) (t[( at + j )]) );
+						#line 383 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i2] = c0;
+						if (( c0 != c1 )) {
+							#line 384 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							b[c1] = x;
+							#line 384 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							c1 = c0;
+							#line 384 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							x = b[c1];
+						}
+						
+						#line 385 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						int before = ( (( j > 0 )) ? (((int) (t[( ( at + j ) - 1 )]) )) : (-1) );
+						if (( ( j > 0 ) && ( before > c1 ) )) {
+							#line 387 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- x] =  ~ (before) ;
+							if (( (( j & mask )) == 0 )) {
+								#line 388 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+								rows[( j >> step )] = x;
+							}
+							
+						}
+						else {
+							#line 389 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+							sa[ -- x] = j;
+						}
+						
+					}
+					else if (( j != 0 )) {
+						#line 390 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						sa[i2] =  ~ (j) ;
+					}
+					else {
+						#line 391 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+						primary = i2;
+					}
+					
+					#line 392 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+					 -- i2;
+				}
+				
+				#line 394 "/home/runner/workspace/zsd/Zsx6Sort.hx"
+				return primary;
+			}
+			#line default
+		}
+		
+		
+	}
+}
+
+
+
+// ----- Haxe generated file: zsd/Zsx6Words.cs -----
+// Generated by Haxe 4.3.6
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd._Zsx6Words {
+	public class Words : global::haxe.lang.HxObject {
+		
+		public Words(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Words(int room) {
+			#line 17 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd._Zsx6Words.Words.__hx_ctor_zsd__Zsx6Words_Words(this, room);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd__Zsx6Words_Words(global::zsd._Zsx6Words.Words __hx_this, int room) {
+			unchecked {
+				#line 15 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				__hx_this.total = 0;
+				#line 17 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 18 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					__hx_this.room = room;
+					int bits = 1;
+					#line 20 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( ( 1 << bits ) < ( room * 2 ) )) {
+						#line 20 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ bits;
+					}
+					
+					#line 21 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					__hx_this.mask = ( (( 1 << bits )) - 1 );
+					__hx_this.slot = new int[( __hx_this.mask + 1 )];
+					#line 23 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					__hx_this.at = new int[room];
+					__hx_this.len = new int[room];
+					#line 25 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					__hx_this.count = new int[room];
+					__hx_this.code = new int[room];
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public int[] at;
+		
+		public int[] len;
+		
+		public int[] count;
+		
+		public int[] code;
+		
+		public int[] slot;
+		
+		public int mask;
+		
+		public int room;
+		
+		public int total;
+		
+		public virtual int find(byte[] data, int s, int n) {
+			unchecked {
+				#line 31 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int h = n;
+				{
+					#line 32 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 32 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g1 = n;
+					#line 32 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < _g1 )) {
+						#line 32 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g++;
+						#line 32 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						h = ( (( h + (( ((int) (data[( s + i )]) ) | 32 )) )) * 789269575 );
+					}
+					
+				}
+				
+				#line 33 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				h = ( (( h ^ ((int) (( ((uint) (h) ) >> 15 )) ) )) & this.mask );
+				int id = ( this.slot[h] - 1 );
+				#line 35 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( id >= 0 )) {
+					#line 36 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( this.len[id] == n )) {
+						#line 37 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int a = this.at[id];
+						#line 37 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i1 = 0;
+						while (( ( i1 < n ) && ( (( (( ((int) (data[( a + i1 )]) ) ^ ((int) (data[( s + i1 )]) ) )) & -33 )) == 0 ) )) {
+							#line 38 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							 ++ i1;
+						}
+						
+						#line 39 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( i1 == n )) {
+							#line 39 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return id;
+						}
+						
+					}
+					
+					#line 41 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					h = ( ( h + 1 ) & this.mask );
+					id = ( this.slot[h] - 1 );
+				}
+				
+				#line 44 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( this.total >= this.room )) {
+					#line 44 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return -1;
+				}
+				
+				#line 45 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				id = this.total++;
+				this.at[id] = s;
+				#line 47 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				this.len[id] = n;
+				this.slot[h] = ( id + 1 );
+				#line 49 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return id;
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_setField_f(string field, int hash, double @value, bool handleProperties) {
+			unchecked {
+				#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 338842564:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.total = ((int) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1269755419:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.room = ((int) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1213612268:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.mask = ((int) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_setField_f(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_setField(string field, int hash, object @value, bool handleProperties) {
+			unchecked {
+				#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 338842564:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.total = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1269755419:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.room = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1213612268:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.mask = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1280695806:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.slot = ((int[]) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1103409453:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.code = ((int[]) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1248019663:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.count = ((int[]) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 5393365:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.len = ((int[]) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 21747:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.at = ((int[]) (@value) );
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_setField(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_getField(string field, int hash, bool throwErrors, bool isCheck, bool handleProperties) {
+			unchecked {
+				#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 1136382009:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((global::haxe.lang.Function) (new global::haxe.lang.Closure(this, "find", 1136382009)) );
+					}
+					
+					
+					case 338842564:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.total;
+					}
+					
+					
+					case 1269755419:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.room;
+					}
+					
+					
+					case 1213612268:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.mask;
+					}
+					
+					
+					case 1280695806:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.slot;
+					}
+					
+					
+					case 1103409453:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.code;
+					}
+					
+					
+					case 1248019663:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.count;
+					}
+					
+					
+					case 5393365:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.len;
+					}
+					
+					
+					case 21747:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.at;
+					}
+					
+					
+					default:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_getField(field, hash, throwErrors, isCheck, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_getField_f(string field, int hash, bool throwErrors, bool handleProperties) {
+			unchecked {
+				#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 338842564:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.total) );
+					}
+					
+					
+					case 1269755419:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.room) );
+					}
+					
+					
+					case 1213612268:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.mask) );
+					}
+					
+					
+					default:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_getField_f(field, hash, throwErrors, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_invokeField(string field, int hash, object[] dynargs) {
+			unchecked {
+				#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 1136382009:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.find(((byte[]) (dynargs[0]) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[1])) ), ((int) (global::haxe.lang.Runtime.toInt(dynargs[2])) ));
+					}
+					
+					
+					default:
+					{
+						#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_invokeField(field, hash, dynargs);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override void __hx_getFields(global::Array<string> baseArr) {
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("total");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("room");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("mask");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("slot");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("code");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("count");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("len");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("at");
+			#line 7 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			base.__hx_getFields(baseArr);
+		}
+		#line default
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd._Zsx6Words {
+	public class Piece : global::haxe.lang.HxObject {
+		
+		public Piece(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Piece(int @from, int end) {
+			#line 60 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd._Zsx6Words.Piece.__hx_ctor_zsd__Zsx6Words_Piece(this, @from, end);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd__Zsx6Words_Piece(global::zsd._Zsx6Words.Piece __hx_this, int @from, int end) {
+			#line 59 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			__hx_this.length = 0;
+			{
+				#line 61 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				__hx_this.@from = @from;
+				__hx_this.end = end;
+			}
+			
+		}
+		#line default
+		
+		public int @from;
+		
+		public int end;
+		
+		public global::zsd._Zsx6Words.Words words;
+		
+		public int[] note;
+		
+		public byte[] @out;
+		
+		public int length;
+		
+		public override double __hx_setField_f(string field, int hash, double @value, bool handleProperties) {
+			unchecked {
+				#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 520590566:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.length = ((int) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 5047259:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.end = ((int) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.@from = ((int) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_setField_f(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_setField(string field, int hash, object @value, bool handleProperties) {
+			unchecked {
+				#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 520590566:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.length = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 5546126:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.@out = ((byte[]) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1225398258:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.note = ((int[]) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1315213161:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.words = ((global::zsd._Zsx6Words.Words) (@value) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 5047259:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.end = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						this.@from = ((int) (global::haxe.lang.Runtime.toInt(@value)) );
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return @value;
+					}
+					
+					
+					default:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_setField(field, hash, @value, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override object __hx_getField(string field, int hash, bool throwErrors, bool isCheck, bool handleProperties) {
+			unchecked {
+				#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 520590566:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.length;
+					}
+					
+					
+					case 5546126:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.@out;
+					}
+					
+					
+					case 1225398258:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.note;
+					}
+					
+					
+					case 1315213161:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.words;
+					}
+					
+					
+					case 5047259:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.end;
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return this.@from;
+					}
+					
+					
+					default:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_getField(field, hash, throwErrors, isCheck, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override double __hx_getField_f(string field, int hash, bool throwErrors, bool handleProperties) {
+			unchecked {
+				#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				switch (hash) {
+					case 520590566:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.length) );
+					}
+					
+					
+					case 5047259:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.end) );
+					}
+					
+					
+					case 1136829802:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (this.@from) );
+					}
+					
+					
+					default:
+					{
+						#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return base.__hx_getField_f(field, hash, throwErrors, handleProperties);
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public override void __hx_getFields(global::Array<string> baseArr) {
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("length");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("out");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("note");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("words");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("end");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			baseArr.push("from");
+			#line 53 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			base.__hx_getFields(baseArr);
+		}
+		#line default
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words : global::haxe.lang.HxObject {
+		
+		public Zsx6Words(global::haxe.lang.EmptyObject empty) {
+		}
+		
+		
+		public Zsx6Words() {
+			#line 71 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd.Zsx6Words.__hx_ctor_zsd_Zsx6Words(this);
+		}
+		#line default
+		
+		protected static void __hx_ctor_zsd_Zsx6Words(global::zsd.Zsx6Words __hx_this) {
+		}
+		
+		
+		public static int wordAt(byte[] d, int s, int end, int[] kind) {
+			unchecked {
+				#line 93 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int p = s;
+				kind[0] = 0;
+				#line 95 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int c = ((int) (d[p]) );
+				#line 95 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( ( c >= 65 ) && ( c <= 90 ) )) {
+					#line 96 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					 ++ p;
+					bool tmp = default(bool);
+					if (( p < end )) {
+						#line 97 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int c1 = ((int) (d[p]) );
+						#line 97 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp = ( ( c1 >= 65 ) && ( c1 <= 90 ) );
+					}
+					else {
+						#line 97 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp = false;
+					}
+					
+					#line 97 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (tmp) {
+						#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (true) {
+							#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							bool tmp1 = default(bool);
+							#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( p < end )) {
+								#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int c2 = ((int) (d[p]) );
+								#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								tmp1 = ( ( c2 >= 65 ) && ( c2 <= 90 ) );
+							}
+							else {
+								#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								tmp1 = false;
+							}
+							
+							#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if ( ! (tmp1) ) {
+								#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								break;
+							}
+							
+							#line 98 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							 ++ p;
+						}
+						
+						#line 99 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						kind[0] = 2;
+						return ( p - s );
+					}
+					
+					#line 102 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					kind[0] = 1;
+				}
+				
+				#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (true) {
+					#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					bool tmp2 = default(bool);
+					#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( p < end )) {
+						#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int c3 = ((int) (d[p]) );
+						#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp2 = ( ( c3 >= 97 ) && ( c3 <= 122 ) );
+					}
+					else {
+						#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp2 = false;
+					}
+					
+					#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if ( ! (tmp2) ) {
+						#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						break;
+					}
+					
+					#line 104 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					 ++ p;
+				}
+				
+				#line 105 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return ( p - s );
+			}
+			#line default
+		}
+		
+		
+		public static int compareNames(byte[] data, global::zsd._Zsx6Words.Words words, int a, int b) {
+			unchecked {
+				#line 109 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int x = words.at[a];
+				#line 109 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int y = words.at[b];
+				#line 109 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int la = words.len[a];
+				#line 109 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int lb = words.len[b];
+				int n = ( (( la < lb )) ? (la) : (lb) );
+				#line 111 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 111 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 111 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g1 = n;
+					#line 111 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < _g1 )) {
+						#line 111 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g++;
+						int d = ( (( ((int) (data[( x + i )]) ) | 32 )) - (( ((int) (data[( y + i )]) ) | 32 )) );
+						#line 113 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( d != 0 )) {
+							#line 113 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return d;
+						}
+						
+					}
+					
+				}
+				
+				#line 115 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return ( la - lb );
+			}
+			#line default
+		}
+		
+		
+		public static int writeCode(byte[] @out, int at, int code) {
+			unchecked {
+				#line 119 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( code < 64 )) {
+					#line 120 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					@out[at] = ((byte) (( 128 + code )) );
+					return 1;
+				}
+				
+				#line 123 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				code -= 64;
+				if (( code < 6144 )) {
+					#line 125 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					@out[at] = ((byte) (( 192 + (( code >> 7 )) )) );
+					@out[( at + 1 )] = ((byte) (( 128 + (( code & 127 )) )) );
+					#line 127 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return 2;
+				}
+				
+				#line 129 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				code -= 6144;
+				@out[at] = ((byte) (( 240 + (( code >> 14 )) )) );
+				#line 131 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				@out[( at + 1 )] = ((byte) (( 128 + (( ( code >> 7 ) & 127 )) )) );
+				@out[( at + 2 )] = ((byte) (( 128 + (( code & 127 )) )) );
+				#line 133 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return 3;
+			}
+			#line default
+		}
+		
+		
+		public static int skip(byte[] d, int s, int end) {
+			unchecked {
+				#line 138 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int c = ((int) (d[s++]) );
+				if (( c >= 128 )) {
+					#line 139 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return ( ( s + (( (( c >= 192 )) ? (1) : (0) )) ) + (( (( c >= 240 )) ? (1) : (0) )) );
+				}
+				
+				#line 140 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( ( ( c == 3 ) && ( s < end ) ) && ( ((int) (d[s++]) ) >= 128 ) )) {
+					#line 141 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( ( s < end ) && ( ((int) (d[s]) ) >= 128 ) )) {
+						#line 141 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ s;
+					}
+					
+				}
+				
+				#line 142 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return s;
+			}
+			#line default
+		}
+		
+		
+		public static int sync(byte[] d, int s, int end) {
+			unchecked {
+				#line 146 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( ( s < end ) && (( ( ((int) (d[s]) ) >= 128 ) || ( ((int) (d[s]) ) <= 3 ) )) )) {
+					#line 146 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					 ++ s;
+				}
+				
+				#line 147 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( s < end )) {
+					#line 147 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return ( s + 1 );
+				}
+				else {
+					#line 147 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return end;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static void learn(byte[] data, global::zsd._Zsx6Words.Piece p) {
+			unchecked {
+				#line 151 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int len = ( p.end - p.@from );
+				p.words = new global::zsd._Zsx6Words.Words(((int) (( ( len / 32 ) + 256 )) ));
+				#line 153 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				p.note = new int[( (( len >> 1 )) + 1 )];
+				int[] kind = new int[1];
+				int notes = 0;
+				int s = p.@from;
+				#line 155 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( s < p.end )) {
+					#line 156 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( (( ( (( data[s] | 32 )) - 97 ) & 255 )) > 25 )) {
+						#line 157 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ s;
+						continue;
+					}
+					
+					#line 160 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int n = global::zsd.Zsx6Words.wordAt(data, s, p.end, kind);
+					if (( n < 2 )) {
+						#line 162 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						s += n;
+						continue;
+					}
+					
+					#line 165 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int id = -1;
+					if (( n <= 31 )) {
+						#line 167 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						id = p.words.find(data, s, n);
+						if (( id >= 0 )) {
+							#line 168 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							p.words.count[id]++;
+						}
+						
+					}
+					
+					#line 170 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					p.note[notes++] = id;
+					s += n;
+				}
+				
+				#line 173 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				p.words.slot = null;
+			}
+			#line default
+		}
+		
+		
+		public static bool codePiece(byte[] data, global::zsd._Zsx6Words.Piece p) {
+			unchecked {
+				#line 177 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int len = ( p.end - p.@from );
+				#line 177 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int room = ( len + (( len >> 1 )) );
+				byte[] @out = new byte[( room + 256 )];
+				#line 179 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int[] kind = new int[1];
+				#line 179 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				bool raw = false;
+				#line 179 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int next = 0;
+				#line 179 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int o = 0;
+				#line 179 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int s = p.@from;
+				p.@out = @out;
+				#line 181 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( s < p.end )) {
+					#line 182 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int c = ((int) (data[s]) );
+					if (( o > room )) {
+						#line 183 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return false;
+					}
+					
+					#line 184 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( (( ( (( c | 32 )) - 97 ) & 255 )) > 25 )) {
+						#line 185 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( c >= 128 )) {
+							#line 186 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if ( ! (raw) ) {
+								#line 186 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								@out[o++] = ((byte) (3) );
+							}
+							
+							#line 187 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							raw = true;
+						}
+						else {
+							#line 189 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( ( c >= 1 ) && ( c <= 3 ) )) {
+								#line 189 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								@out[o++] = ((byte) (3) );
+							}
+							
+							#line 190 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							raw = false;
+						}
+						
+						#line 192 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						@out[o++] = ((byte) (c) );
+						 ++ s;
+						#line 194 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						continue;
+					}
+					
+					#line 196 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int size = global::zsd.Zsx6Words.wordAt(data, s, p.end, kind);
+					#line 196 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int code = -1;
+					if (( size > 1 )) {
+						#line 198 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int id = p.note[next++];
+						if (( id >= 0 )) {
+							#line 199 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							code = p.words.code[id];
+						}
+						
+					}
+					
+					#line 202 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( raw && ( kind[0] == 0 ) )) {
+						#line 202 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						code = -1;
+					}
+					
+					#line 203 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					raw = false;
+					if (( ( o + size ) > room )) {
+						#line 204 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return false;
+					}
+					
+					#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					bool tmp = default(bool);
+					#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( ( ( kind[0] == 2 ) && ( code < 0 ) ) && ( ( s + size ) < p.end ) )) {
+						#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int c1 = ((int) (data[( s + size )]) );
+						#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp = ( ( c1 >= 97 ) && ( c1 <= 122 ) );
+					}
+					else {
+						#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						tmp = false;
+					}
+					
+					#line 205 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (tmp) {
+						#line 206 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( size-- > 0 )) {
+							#line 206 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							@out[o++] = data[s++];
+						}
+						
+						#line 207 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						continue;
+					}
+					
+					#line 209 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( kind[0] != 0 )) {
+						#line 209 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						@out[o++] = ((byte) (( (( kind[0] == 1 )) ? (1) : (2) )) );
+					}
+					
+					#line 210 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( code >= 0 )) {
+						#line 211 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						o += global::zsd.Zsx6Words.writeCode(@out, o, code);
+						s += size;
+					}
+					else {
+						#line 214 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( size-- > 0 )) {
+							#line 214 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							@out[o++] = ((byte) (( ((int) (data[s++]) ) | 32 )) );
+						}
+						
+					}
+					
+				}
+				
+				#line 216 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				p.length = o;
+				return true;
+			}
+			#line default
+		}
+		
+		
+		public static void swap(global::zsd._Zsx6Words.Piece p, int[] newer) {
+			unchecked {
+				#line 221 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				byte[] d = p.@out;
+				#line 221 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int s = 0;
+				#line 221 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int end = p.length;
+				while (( s < end )) {
+					#line 223 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int c = ((int) (d[s]) );
+					if (( ( c >= 192 ) && ( c < 240 ) )) {
+						#line 225 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd.Zsx6Words.writeCode(d, s, ( 64 + newer[( (( ( ( c - 128 ) - 64 ) << 7 )) + (( ((int) (d[( s + 1 )]) ) & 127 )) )] ));
+					}
+					
+					#line 226 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					s = global::zsd.Zsx6Words.skip(d, s, end);
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static float dot(float[] a, int x, float[] b, int y) {
+			unchecked {
+				#line 233 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				float s = ((float) (0) );
+				int i = 0;
+				#line 235 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( i < 384 )) {
+					#line 236 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					s += ( ( ( ( a[( x + i )] * b[( y + i )] ) + ( a[( ( x + i ) + 1 )] * b[( ( y + i ) + 1 )] ) ) + ( a[( ( x + i ) + 2 )] * b[( ( y + i ) + 2 )] ) ) + ( a[( ( x + i ) + 3 )] * b[( ( y + i ) + 3 )] ) );
+					i += 4;
+				}
+				
+				#line 239 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return s;
+			}
+			#line default
+		}
+		
+		
+		public static void unit(float[] a, int x) {
+			unchecked {
+				#line 243 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				float s = global::zsd.Zsx6Words.dot(a, x, a, x);
+				if (( s > 0 )) {
+					#line 244 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					s = ((float) (( 1 / global::System.Math.Sqrt(((double) (s) )) )) );
+				}
+				
+				#line 245 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 245 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 245 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < 384 )) {
+						#line 245 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g++;
+						#line 245 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						a[( x + i )] *= s;
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static void near(float[] word, float[] centre, int[] @group, int job) {
+			unchecked {
+				#line 249 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int _g = ( job * 128 );
+				#line 249 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int _g1 = ( ( job * 128 ) + 128 );
+				#line 249 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( _g < _g1 )) {
+					#line 249 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int i = _g++;
+					float best = ((float) (-1) );
+					#line 251 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					{
+						#line 251 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int _g2 = 0;
+						#line 251 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( _g2 < 48 )) {
+							#line 251 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int j = _g2++;
+							float s = global::zsd.Zsx6Words.dot(word, ( i * 384 ), centre, ( j * 384 ));
+							#line 253 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( s > best )) {
+								#line 254 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								best = s;
+								@group[i] = j;
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static void chainGroup(float[] word, int[] order, int start, int n) {
+			unchecked {
+				#line 262 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int _g = 1;
+				#line 262 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int _g1 = n;
+				#line 262 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				while (( _g < _g1 )) {
+					#line 262 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int i = _g++;
+					int pick = i;
+					#line 264 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					float best = ((float) (-1) );
+					{
+						#line 265 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int _g2 = i;
+						#line 265 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int _g3 = n;
+						#line 265 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( _g2 < _g3 )) {
+							#line 265 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int j = _g2++;
+							float s = global::zsd.Zsx6Words.dot(word, ( order[( ( start + i ) - 1 )] * 384 ), word, ( order[( start + j )] * 384 ));
+							#line 267 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( s > best )) {
+								#line 268 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								best = s;
+								pick = j;
+							}
+							
+						}
+						
+					}
+					
+					#line 272 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int t = order[( start + i )];
+					order[( start + i )] = order[( start + pick )];
+					#line 274 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					order[( start + pick )] = t;
+				}
+				
+			}
+			#line default
+		}
+		
+		
+		public static int[] kin(byte[] text, int len) {
+			unchecked {
+				#line 280 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				float[] word = new float[2359296];
+				#line 280 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				float[] centre = new float[18432];
+				int[] @group = new int[6144];
+				int[] order = new int[6144];
+				int[] @from = new int[49];
+				#line 282 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int look = ( (( len < 16777216 )) ? (len) : (16777216) );
+				{
+					#line 283 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 283 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < 64 )) {
+						#line 283 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int p = _g++;
+						int s = ((int) (( ( ((double) (len) ) * p ) / 64 )) );
+						#line 285 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int end = ( s + ( look / 64 ) );
+						int a = 10;
+						int b = 10;
+						#line 287 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						s = global::zsd.Zsx6Words.sync(text, s, end);
+						while (( ( s + 3 ) < end )) {
+							#line 289 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int c = ((int) (text[s]) );
+							if (( ( c >= 192 ) && ( c < 240 ) )) {
+								#line 291 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int id = ( (( ( ( c - 128 ) - 64 ) << 7 )) + (( ((int) (text[( s + 1 )]) ) & 127 )) );
+								int d = ( (( a != 32 )) ? (( (( a < 128 )) ? (a) : (0) )) : (( (( b < 128 )) ? (( 256 + b )) : (b) )) );
+								#line 293 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								word[( ( id * 384 ) + d )] += ((float) (1) );
+							}
+							
+							#line 295 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( ( c != 1 ) && ( c != 2 ) )) {
+								#line 296 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								b = a;
+								a = c;
+							}
+							
+							#line 299 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							s = global::zsd.Zsx6Words.skip(text, s, end);
+						}
+						
+					}
+					
+				}
+				
+				#line 302 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 302 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g1 = 0;
+					#line 302 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g1 < 6144 )) {
+						#line 302 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g1++;
+						int w = ( i * 384 );
+						#line 304 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						{
+							#line 304 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g2 = 0;
+							#line 304 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g2 < 384 )) {
+								#line 304 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j = _g2++;
+								if (( word[( w + j )] > 1 )) {
+									#line 305 "/home/runner/workspace/zsd/Zsx6Words.hx"
+									word[( w + j )] = ((float) (global::System.Math.Sqrt(((double) (word[( w + j )]) ))) );
+								}
+								
+							}
+							
+						}
+						
+						#line 306 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd.Zsx6Words.unit(word, w);
+					}
+					
+				}
+				
+				#line 308 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 308 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g3 = 0;
+					#line 308 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g3 < 48 )) {
+						#line 308 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int j1 = _g3++;
+						global::System.Array.Copy(((global::System.Array) (word) ), ((int) (( (( ( j1 * 128 ) + 64 )) * 384 )) ), ((global::System.Array) (centre) ), ((int) (( j1 * 384 )) ), ((int) (384) ));
+					}
+					
+				}
+				
+				#line 310 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 310 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g4 = 0;
+					#line 310 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g4 < 5 )) {
+						#line 310 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int r = _g4++;
+						global::zsd.Zsx6.crew(new global::zsd.Zsx6Words_kin_311__Fun(word, @group, centre), 48);
+						#line 312 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::System.Array.Clear(((global::System.Array) (centre) ), ((int) (0) ), ((int) (( centre as global::System.Array ).Length) ));
+						{
+							#line 313 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g5 = 0;
+							#line 313 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g5 < 6144 )) {
+								#line 313 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int i1 = _g5++;
+								int w1 = ( i1 * 384 );
+								int c1 = ( @group[i1] * 384 );
+								#line 315 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								{
+									#line 315 "/home/runner/workspace/zsd/Zsx6Words.hx"
+									int _g6 = 0;
+									#line 315 "/home/runner/workspace/zsd/Zsx6Words.hx"
+									while (( _g6 < 384 )) {
+										#line 315 "/home/runner/workspace/zsd/Zsx6Words.hx"
+										int j2 = _g6++;
+										#line 315 "/home/runner/workspace/zsd/Zsx6Words.hx"
+										centre[( c1 + j2 )] += word[( w1 + j2 )];
+									}
+									
+								}
+								
+							}
+							
+						}
+						
+						#line 317 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						{
+							#line 317 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g7 = 0;
+							#line 317 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g7 < 48 )) {
+								#line 317 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j3 = _g7++;
+								#line 317 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								global::zsd.Zsx6Words.unit(centre, ( j3 * 384 ));
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 320 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int[] used = new int[48];
+				#line 320 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int[] chain = new int[48];
+				#line 320 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int g = 0;
+				#line 320 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int n = 0;
+				{
+					#line 321 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g8 = 0;
+					#line 321 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g8 < 48 )) {
+						#line 321 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i2 = _g8++;
+						float best = ((float) (-1) );
+						#line 323 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						used[g] = 1;
+						chain[i2] = g;
+						#line 325 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						@from[i2] = n;
+						{
+							#line 326 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g9 = 0;
+							#line 326 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g9 < 6144 )) {
+								#line 326 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j4 = _g9++;
+								if (( @group[j4] == g )) {
+									#line 327 "/home/runner/workspace/zsd/Zsx6Words.hx"
+									order[n++] = j4;
+								}
+								
+							}
+							
+						}
+						
+						#line 328 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						@from[( i2 + 1 )] = n;
+						{
+							#line 329 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g10 = 0;
+							#line 329 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g10 < 48 )) {
+								#line 329 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j5 = _g10++;
+								if (( used[j5] == 0 )) {
+									#line 331 "/home/runner/workspace/zsd/Zsx6Words.hx"
+									float s1 = global::zsd.Zsx6Words.dot(centre, ( chain[i2] * 384 ), centre, ( j5 * 384 ));
+									if (( s1 > best )) {
+										#line 333 "/home/runner/workspace/zsd/Zsx6Words.hx"
+										best = s1;
+										g = j5;
+									}
+									
+								}
+								
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6Words_kin_338__Fun(word, order, @from), 48);
+				return order;
+			}
+			#line default
+		}
+		
+		
+		public static byte[] write(byte[] data, int len) {
+			unchecked {
+				#line 346 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int letters = 0;
+				#line 346 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int high = 0;
+				{
+					#line 347 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 347 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g1 = len;
+					#line 347 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < _g1 )) {
+						#line 347 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g++;
+						int c = ((int) (data[i]) );
+						#line 349 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( ( ( c >= 97 ) && ( c <= 122 ) ) || ( ( c >= 65 ) && ( c <= 90 ) ) )) {
+							#line 349 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							 ++ letters;
+						}
+						
+						#line 350 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( ( c >= 128 ) || ( c <= 3 ) )) {
+							#line 350 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							 ++ high;
+						}
+						
+					}
+					
+				}
+				
+				#line 352 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( ( ( len < 256 ) || ( letters < ( len >> 1 ) ) ) || ( high > ( len >> 3 ) ) )) {
+					#line 352 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return null;
+				}
+				
+				#line 354 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int pieces = ( ( len / 2097152 ) + 1 );
+				if (( pieces > 8 )) {
+					#line 355 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					pieces = 8;
+				}
+				
+				#line 356 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::Array<object> list = new global::Array<object>();
+				int s = 0;
+				#line 358 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 358 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g2 = 0;
+					#line 358 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g3 = pieces;
+					#line 358 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g2 < _g3 )) {
+						#line 358 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i1 = _g2++;
+						int e = ((int) (( ( ((double) (len) ) * (( i1 + 1 )) ) / pieces )) );
+						#line 360 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( e < s )) {
+							#line 360 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							e = s;
+						}
+						
+						#line 361 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( ( e < len ) && (( ( ( e == 0 ) || ( ((int) (data[( e - 1 )]) ) >= 128 ) ) || ( (( ( (( data[( e - 1 )] | 32 )) - 97 ) & 255 )) <= 25 ) )) )) {
+							#line 361 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							 ++ e;
+						}
+						
+						#line 362 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						list.push(new global::zsd._Zsx6Words.Piece(((int) (s) ), ((int) (e) )));
+						s = e;
+					}
+					
+				}
+				
+				#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6Words_write_365__Fun(list, data), pieces);
+				#line 367 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int room = 1;
+				{
+					#line 368 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g4 = 0;
+					#line 368 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g4 < list.length )) {
+						#line 368 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd._Zsx6Words.Piece p = ((global::zsd._Zsx6Words.Piece) (list[_g4]) );
+						#line 368 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ _g4;
+						#line 368 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						room += p.words.total;
+					}
+					
+				}
+				
+				#line 369 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd._Zsx6Words.Words all = new global::zsd._Zsx6Words.Words(((int) (room) ));
+				{
+					#line 370 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g5 = 0;
+					#line 370 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g5 < list.length )) {
+						#line 370 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd._Zsx6Words.Piece p1 = ((global::zsd._Zsx6Words.Piece) (list[_g5]) );
+						#line 370 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ _g5;
+						{
+							#line 371 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g6 = 0;
+							#line 371 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g7 = p1.words.total;
+							#line 371 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g6 < _g7 )) {
+								#line 371 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j = _g6++;
+								int id = all.find(data, p1.words.at[j], p1.words.len[j]);
+								#line 373 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								all.count[id] += p1.words.count[j];
+								p1.words.code[j] = id;
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 377 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int[] order = new int[all.total];
+				#line 377 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int kept = 0;
+				#line 377 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int n = 0;
+				#line 377 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int edge = 6208;
+				{
+					#line 378 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g8 = 0;
+					#line 378 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g9 = all.total;
+					#line 378 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g8 < _g9 )) {
+						#line 378 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i2 = _g8++;
+						all.code[i2] = -1;
+						#line 380 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( all.count[i2] >= 6 )) {
+							#line 380 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							order[kept++] = i2;
+						}
+						
+					}
+					
+				}
+				
+				#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::haxe.lang.Function byName = new global::zsd.Zsx6Words_write_382__Fun(data, all);
+				global::zsd.Zsx6.sort(order, 0, kept, new global::zsd.Zsx6Words_write_383__Fun(data, all));
+				#line 387 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 387 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g10 = 0;
+					#line 387 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g11 = kept;
+					#line 387 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g10 < _g11 )) {
+						#line 387 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i3 = _g10++;
+						if (( n >= 268352 )) {
+							#line 388 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							break;
+						}
+						
+						#line 389 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( all.len[order[i3]] > (( (( n < 64 )) ? (1) : (( (( n < edge )) ? (2) : (3) )) )) )) {
+							#line 389 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							order[n++] = order[i3];
+						}
+						
+					}
+					
+				}
+				
+				#line 391 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				kept = n;
+				int one = ( (( kept < 64 )) ? (kept) : (64) );
+				int two = ( (( kept < edge )) ? (kept) : (edge) );
+				#line 393 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd.Zsx6.sort(order, 0, one, byName);
+				global::zsd.Zsx6.sort(order, one, ( two - one ), byName);
+				#line 395 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd.Zsx6.sort(order, two, ( kept - two ), byName);
+				{
+					#line 396 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g12 = 0;
+					#line 396 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g13 = kept;
+					#line 396 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g12 < _g13 )) {
+						#line 396 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i4 = _g12++;
+						#line 396 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						all.code[order[i4]] = i4;
+					}
+					
+				}
+				
+				#line 397 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 397 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g14 = 0;
+					#line 397 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g14 < list.length )) {
+						#line 397 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd._Zsx6Words.Piece p2 = ((global::zsd._Zsx6Words.Piece) (list[_g14]) );
+						#line 397 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ _g14;
+						{
+							#line 398 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g15 = 0;
+							#line 398 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g16 = p2.words.total;
+							#line 398 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g15 < _g16 )) {
+								#line 398 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j1 = _g15++;
+								#line 398 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								p2.words.code[j1] = all.code[p2.words.code[j1]];
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 399 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int[] fits = new int[pieces];
+				global::zsd.Zsx6.crew(new global::zsd.Zsx6Words_write_400__Fun(list, fits, data), pieces);
+				#line 401 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 401 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g17 = 0;
+					#line 401 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g18 = pieces;
+					#line 401 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g17 < _g18 )) {
+						#line 401 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i5 = _g17++;
+						if (( fits[i5] == 0 )) {
+							#line 402 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return null;
+						}
+						
+					}
+					
+				}
+				
+				#line 404 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int total = 0;
+				{
+					#line 405 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g19 = 0;
+					#line 405 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g19 < list.length )) {
+						#line 405 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd._Zsx6Words.Piece p3 = ((global::zsd._Zsx6Words.Piece) (list[_g19]) );
+						#line 405 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ _g19;
+						#line 405 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						total += p3.length;
+					}
+					
+				}
+				
+				#line 406 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( ( total >= 2097152 ) && ( kept >= edge ) )) {
+					#line 407 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					global::zsd._Zsx6Words.Piece p4 = ((global::zsd._Zsx6Words.Piece) (list[( pieces >> 1 )]) );
+					int[] old = global::zsd.Zsx6Words.kin(p4.@out, p4.length);
+					#line 409 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int[] was = new int[6144];
+					#line 409 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int[] newer = new int[6144];
+					{
+						#line 410 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int _g20 = 0;
+						#line 410 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( _g20 < 6144 )) {
+							#line 410 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int i6 = _g20++;
+							#line 410 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							was[i6] = order[( 64 + i6 )];
+						}
+						
+					}
+					
+					#line 411 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					{
+						#line 411 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int _g21 = 0;
+						#line 411 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (( _g21 < 6144 )) {
+							#line 411 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int i7 = _g21++;
+							order[( 64 + i7 )] = was[old[i7]];
+							#line 413 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							newer[old[i7]] = i7;
+						}
+						
+					}
+					
+					#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					global::zsd.Zsx6.crew(new global::zsd.Zsx6Words_write_415__Fun(newer, list), pieces);
+				}
+				
+				#line 418 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				byte[] dict = new byte[( ( kept * 32 ) + 16 )];
+				{
+					#line 419 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					dict[0] = ((byte) (( kept & 255 )) );
+					#line 419 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					dict[1] = ((byte) (( ((int) (( ((uint) (kept) ) >> 8 )) ) & 255 )) );
+					#line 419 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					dict[2] = ((byte) (( ((int) (( ((uint) (kept) ) >> 16 )) ) & 255 )) );
+					#line 419 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					dict[3] = ((byte) (( ((int) (( ((uint) (kept) ) >> 24 )) ) & 255 )) );
+				}
+				
+				#line 420 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int o = 4;
+				{
+					#line 421 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g22 = 0;
+					#line 421 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g23 = kept;
+					#line 421 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g22 < _g23 )) {
+						#line 421 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i8 = _g22++;
+						int w = order[i8];
+						int at = all.at[w];
+						int length = all.len[w];
+						int same = 0;
+						#line 423 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( i8 > 0 )) {
+							#line 424 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int last = order[( i8 - 1 )];
+							#line 424 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int lastAt = all.at[last];
+							#line 424 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int lastLength = all.len[last];
+							while (( ( ( same < length ) && ( same < lastLength ) ) && ( (( ((int) (data[( at + same )]) ) | 32 )) == (( ((int) (data[( lastAt + same )]) ) | 32 )) ) )) {
+								#line 425 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								 ++ same;
+							}
+							
+						}
+						
+						#line 427 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						dict[o++] = ((byte) (( 32 + same )) );
+						{
+							#line 428 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g24 = same;
+							#line 428 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g25 = length;
+							#line 428 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g24 < _g25 )) {
+								#line 428 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int j2 = _g24++;
+								#line 428 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								dict[o++] = ((byte) (( ((int) (data[( at + j2 )]) ) | 32 )) );
+							}
+							
+						}
+						
+					}
+					
+				}
+				
+				#line 430 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				dict[o++] = ((byte) (10) );
+				total += o;
+				#line 432 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( total >= len )) {
+					#line 432 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return null;
+				}
+				
+				#line 433 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				byte[] result = new byte[total];
+				global::System.Array.Copy(((global::System.Array) (dict) ), ((int) (0) ), ((global::System.Array) (result) ), ((int) (0) ), ((int) (o) ));
+				#line 435 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				{
+					#line 435 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g26 = 0;
+					#line 435 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g26 < list.length )) {
+						#line 435 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						global::zsd._Zsx6Words.Piece p5 = ((global::zsd._Zsx6Words.Piece) (list[_g26]) );
+						#line 435 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						 ++ _g26;
+						global::System.Array.Copy(((global::System.Array) (p5.@out) ), ((int) (0) ), ((global::System.Array) (result) ), ((int) (o) ), ((int) (p5.length) ));
+						#line 437 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						o += p5.length;
+					}
+					
+				}
+				
+				#line 439 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return result;
+			}
+			#line default
+		}
+		
+		
+		public static bool read(byte[] input, int inLength, byte[] result) {
+			unchecked {
+				#line 446 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int len = ( result as global::System.Array ).Length;
+				#line 446 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int end = inLength;
+				#line 446 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int p = 4;
+				if (( inLength < 5 )) {
+					#line 447 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return false;
+				}
+				
+				#line 448 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int count = ( ( ( ((int) (input[0]) ) | ( ((int) (input[1]) ) << 8 ) ) | ( ((int) (input[2]) ) << 16 ) ) | ( ((int) (input[3]) ) << 24 ) );
+				if (( ( count < 0 ) || ( count > 268352 ) )) {
+					#line 449 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return false;
+				}
+				
+				#line 450 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				byte[] word = new byte[( ( count * 32 ) + 32 )];
+				{
+					#line 451 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g = 0;
+					#line 451 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int _g1 = count;
+					#line 451 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					while (( _g < _g1 )) {
+						#line 451 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int i = _g++;
+						int w = ( i * 32 );
+						#line 453 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int same = ( (( p < end )) ? (( ((int) (input[p++]) ) - 32 )) : (-1) );
+						if (( ( ( same < 0 ) || ( same > 31 ) ) || ( same > (( (( i > 0 )) ? (((int) (word[( w - 32 )]) )) : (0) )) ) )) {
+							#line 454 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return false;
+						}
+						
+						#line 455 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( same != 0 )) {
+							#line 455 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							global::System.Array.Copy(((global::System.Array) (word) ), ((int) (( w - 31 )) ), ((global::System.Array) (word) ), ((int) (( w + 1 )) ), ((int) (same) ));
+						}
+						
+						#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						while (true) {
+							#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							bool tmp = default(bool);
+							#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( p < end )) {
+								#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int c = ((int) (input[p]) );
+								#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								tmp = ( ( c >= 97 ) && ( c <= 122 ) );
+							}
+							else {
+								#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								tmp = false;
+							}
+							
+							#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if ( ! (tmp) ) {
+								#line 456 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								break;
+							}
+							
+							#line 457 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( same >= 31 )) {
+								#line 457 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								return false;
+							}
+							
+							#line 458 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							word[( w +  ++ same )] = input[p++];
+						}
+						
+						#line 460 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						word[w] = ((byte) (same) );
+						if (( same == 0 )) {
+							#line 461 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return false;
+						}
+						
+					}
+					
+				}
+				
+				#line 463 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				if (( ( p >= end ) || ( ((int) (input[p++]) ) != 10 ) )) {
+					#line 463 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					return false;
+				}
+				
+				#line 465 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int at = 0;
+				#line 465 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				bool cap = false;
+				#line 465 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				bool up = false;
+				while (( p < end )) {
+					#line 467 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					int c1 = ((int) (input[p++]) );
+					if (( c1 >= 128 )) {
+						#line 469 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int code = ( c1 - 128 );
+						if (( code >= 64 )) {
+							#line 471 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int more = ( (( code < 112 )) ? (1) : (2) );
+							if (( ( ( ( end - p ) < more ) || ( ((int) (input[p]) ) < 128 ) ) || ( ((int) (input[( ( p + more ) - 1 )]) ) < 128 ) )) {
+								#line 472 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								return false;
+							}
+							
+							#line 473 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							if (( more == 1 )) {
+								#line 473 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								code = ( ( 64 + (( ( code - 64 ) << 7 )) ) + (( ((int) (input[p]) ) & 127 )) );
+							}
+							else {
+								#line 474 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								code = ( ( ( 6208 + (( ( ( code - 64 ) - 48 ) << 14 )) ) + (( (( ((int) (input[p]) ) & 127 )) << 7 )) ) + (( ((int) (input[( p + 1 )]) ) & 127 )) );
+							}
+							
+							#line 475 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							p += more;
+						}
+						
+						#line 477 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( code >= count )) {
+							#line 477 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return false;
+						}
+						
+						#line 478 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int w1 = ( code * 32 );
+						#line 478 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						int n = ((int) (word[w1]) );
+						if (( n > ( len - at ) )) {
+							#line 479 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return false;
+						}
+						
+						#line 480 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						{
+							#line 480 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g2 = 0;
+							#line 480 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							int _g3 = n;
+							#line 480 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( _g2 < _g3 )) {
+								#line 480 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								int i1 = _g2++;
+								result[( at + i1 )] = ( (( up || ( cap && ( i1 == 0 ) ) )) ? (((byte) (( ((int) (word[( ( w1 + i1 ) + 1 )]) ) - 32 )) )) : (word[( ( w1 + i1 ) + 1 )]) );
+							}
+							
+						}
+						
+						#line 482 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						at += n;
+						cap = false;
+						#line 484 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						up = false;
+						continue;
+					}
+					
+					#line 487 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( c1 == 1 )) {
+						#line 488 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						cap = true;
+						continue;
+					}
+					
+					#line 491 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( c1 == 2 )) {
+						#line 492 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						up = true;
+						continue;
+					}
+					
+					#line 495 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( at >= len )) {
+						#line 495 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return false;
+					}
+					
+					#line 496 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( c1 == 3 )) {
+						#line 497 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( p >= end )) {
+							#line 497 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							return false;
+						}
+						
+						#line 498 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						c1 = ((int) (input[p++]) );
+						result[at++] = ((byte) (c1) );
+						#line 500 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						if (( c1 >= 128 )) {
+							#line 501 "/home/runner/workspace/zsd/Zsx6Words.hx"
+							while (( ( ( p < end ) && ( ((int) (input[p]) ) >= 128 ) ) && ( at < len ) )) {
+								#line 501 "/home/runner/workspace/zsd/Zsx6Words.hx"
+								result[at++] = input[p++];
+							}
+							
+						}
+						
+						#line 502 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						cap = false;
+						up = false;
+						#line 504 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						continue;
+					}
+					
+					#line 506 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( ( c1 >= 97 ) && ( c1 <= 122 ) )) {
+						#line 507 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						result[at++] = ((byte) (( (( cap || up )) ? (( c1 - 32 )) : (c1) )) );
+						cap = false;
+						#line 509 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						continue;
+					}
+					
+					#line 511 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					cap = false;
+					up = false;
+					#line 513 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					result[at++] = ((byte) (c1) );
+				}
+				
+				#line 515 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return ( at == len );
+			}
+			#line default
+		}
+		
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_kin_311__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_kin_311__Fun(float[] word, int[] @group, float[] centre) : base(1, 0) {
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.word = word;
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.@group = @group;
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.centre = centre;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd.Zsx6Words.near(this.word, this.centre, this.@group, job);
+			#line 311 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			return null;
+		}
+		#line default
+		
+		public float[] word;
+		
+		public int[] @group;
+		
+		public float[] centre;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_kin_338__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_kin_338__Fun(float[] word, int[] order, int[] @from) : base(1, 0) {
+			#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.word = word;
+			#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.order = order;
+			#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.@from = @from;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			unchecked {
+				#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+				#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				global::zsd.Zsx6Words.chainGroup(this.word, this.order, this.@from[job], ( this.@from[( job + 1 )] - this.@from[job] ));
+				#line 338 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return null;
+			}
+			#line default
+		}
+		
+		
+		public float[] word;
+		
+		public int[] order;
+		
+		public int[] @from;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_write_365__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_write_365__Fun(global::Array<object> list, byte[] data) : base(1, 0) {
+			#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.list = list;
+			#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.data = data;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd.Zsx6Words.learn(this.data, ((global::zsd._Zsx6Words.Piece) (this.list[job]) ));
+			#line 365 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			return null;
+		}
+		#line default
+		
+		public global::Array<object> list;
+		
+		public byte[] data;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_write_382__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_write_382__Fun(byte[] data, global::zsd._Zsx6Words.Words all) : base(2, 1) {
+			#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.data = data;
+			#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.all = all;
+		}
+		#line default
+		
+		public override double __hx_invoke2_f(double __fn_float1, object __fn_dyn1, double __fn_float2, object __fn_dyn2) {
+			#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			int b = ( (( __fn_dyn2 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float2) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn2)) )) );
+			#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			int a = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 382 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			return ((double) (global::zsd.Zsx6Words.compareNames(this.data, this.all, a, b)) );
+		}
+		#line default
+		
+		public byte[] data;
+		
+		public global::zsd._Zsx6Words.Words all;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_write_383__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_write_383__Fun(byte[] data, global::zsd._Zsx6Words.Words all) : base(2, 1) {
+			#line 383 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.data = data;
+			#line 383 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.all = all;
+		}
+		#line default
+		
+		public override double __hx_invoke2_f(double __fn_float1, object __fn_dyn1, double __fn_float2, object __fn_dyn2) {
+			unchecked {
+				#line 383 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int b = ( (( __fn_dyn2 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float2) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn2)) )) );
+				#line 383 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int a = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+				if (( this.all.count[a] != this.all.count[b] )) {
+					#line 384 "/home/runner/workspace/zsd/Zsx6Words.hx"
+					if (( this.all.count[a] < this.all.count[b] )) {
+						#line 384 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (1) );
+					}
+					else {
+						#line 384 "/home/runner/workspace/zsd/Zsx6Words.hx"
+						return ((double) (-1) );
+					}
+					
+				}
+				
+				#line 385 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return ((double) (global::zsd.Zsx6Words.compareNames(this.data, this.all, a, b)) );
+			}
+			#line default
+		}
+		
+		
+		public byte[] data;
+		
+		public global::zsd._Zsx6Words.Words all;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_write_400__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_write_400__Fun(global::Array<object> list, int[] fits, byte[] data) : base(1, 0) {
+			#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.list = list;
+			#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.fits = fits;
+			#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.data = data;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			unchecked {
+				#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+				#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				this.fits[job] = ( (global::zsd.Zsx6Words.codePiece(this.data, ((global::zsd._Zsx6Words.Piece) (this.list[job]) ))) ? (1) : (0) );
+				#line 400 "/home/runner/workspace/zsd/Zsx6Words.hx"
+				return null;
+			}
+			#line default
+		}
+		
+		
+		public global::Array<object> list;
+		
+		public int[] fits;
+		
+		public byte[] data;
+		
+	}
+}
+
+
+
+#pragma warning disable 109, 114, 219, 429, 168, 162
+namespace zsd {
+	public class Zsx6Words_write_415__Fun : global::haxe.lang.Function {
+		
+		public Zsx6Words_write_415__Fun(int[] newer, global::Array<object> list) : base(1, 0) {
+			#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.newer = newer;
+			#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			this.list = list;
+		}
+		#line default
+		
+		public override object __hx_invoke1_o(double __fn_float1, object __fn_dyn1) {
+			#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			int job = ( (( __fn_dyn1 == global::haxe.lang.Runtime.undefined )) ? (((int) (__fn_float1) )) : (((int) (global::haxe.lang.Runtime.toInt(__fn_dyn1)) )) );
+			#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			global::zsd.Zsx6Words.swap(((global::zsd._Zsx6Words.Piece) (this.list[job]) ), this.newer);
+			#line 415 "/home/runner/workspace/zsd/Zsx6Words.hx"
+			return null;
+		}
+		#line default
+		
+		public int[] newer;
+		
+		public global::Array<object> list;
 		
 	}
 }
